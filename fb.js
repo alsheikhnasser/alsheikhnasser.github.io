@@ -34,6 +34,7 @@ if (!firebaseConfig.apiKey) {
   let resolved = false;
   onAuthStateChanged(auth, user => {
     if (user) {
+      window.nasserUid = user.uid;
       gate.hidden = true;
       if (!resolved) { resolved = true; window._dbResolve(db); }
     } else {

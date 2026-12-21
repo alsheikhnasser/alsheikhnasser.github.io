@@ -551,7 +551,7 @@ addEventListener('dberr',()=>toast('تعذّر حفظ آخر تغيير، تحق
   try{db=await window.dbReady}catch{db=null}
   const slow=setTimeout(()=>banner('الاتصال بطيء، ما زلنا نحاول تحميل البيانات…'),10000);
   if(!db){clearTimeout(slow);ready=true;banner('تعذّر الاتصال بقاعدة البيانات. أعيدوا فتح الصفحة.');render();return}
-  db.collection('entries').onSnapshot(s=>{clearTimeout(slow);banner('');entries=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}}).filter(e=>isFinite(e.at));ready=true;render();if(!me)askWho()},()=>{clearTimeout(slow);banner('تعذّر قراءة البيانات. أعيدوا فتح الصفحة.')});
+  db.collection('entries').onSnapshot(s=>{clearTimeout(slow);banner('');entries=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}}).filter(e=>isFinite(e.at));ready=true;render();if(!me)askWho()},e=>{clearTimeout(slow);const c=(e&&e.code)||'';banner(c==='permission-denied'?'قاعدة البيانات رفضت القراءة (permission-denied). معرّف هذا الحساب: '+(window.nasserUid||'—'):'تعذّر قراءة البيانات ('+(c||'خطأ غير معروف')+'). أعيدوا فتح الصفحة.')});
   db.doc('state/timer').onSnapshot(s=>{timer=s.exists?s.data():null;renderHero()},()=>{});
   db.doc('state/settings').onSnapshot(s=>{if(s.exists)settings={interval:3,names:[],...s.data()};render()},()=>{});
 })();
