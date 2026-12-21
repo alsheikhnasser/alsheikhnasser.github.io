@@ -1,0 +1,14 @@
+{
+  "name": "الشيخ ناصر",
+  "short_name": "ناصر",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2e9de",
+  "theme_color": "#8fb9df",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

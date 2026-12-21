@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الشيخ ناصر</title>
+<meta name="theme-color" content="#8fb9df">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الشيخ ناصر">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2e9de,#17100e);--card:light-dark(#fbf7f2,#231816);--sand:light-dark(#e8d8c6,#33241f);
+--ink:light-dark(#2b1813,#f3e9de);--mute:light-dark(#7a665c,#b9a69a);--line:light-dark(#2b18131f,#f3e9de1f);
+--blue:light-dark(#8fb9df,#8fb9df);--blued:light-dark(#2f5f8c,#a9cdee);--bluebg:light-dark(#dce9f5,#1c2833);
+--wine:light-dark(#7b1e2a,#e08a95);--winebg:light-dark(#f3dfe0,#3a1d21);--choc:light-dark(#5b3121,#d3a487);
+--btn:light-dark(#7b1e2a,#8f2a37);--btnink:#fff7ef;--late:light-dark(#b23a2a,#ff9d86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blued);outline-offset:2px}
+.wrap{max-width:620px;margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+
+/* header */
+header{position:relative;background:var(--blue);color:#2b1813;padding:18px 0 0;overflow:hidden}
+header svg.lat{position:absolute;inset:0;width:100%;height:100%}
+.top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;border:0;background:#fbf7f2;color:#2b1813;font-size:14px;font-weight:600}
+.chip svg{width:18px;height:18px}
+.medal{position:relative;margin:14px auto 0;width:min(320px,86%);background:#f2e9de;border-radius:28px 28px 0 0;padding:16px 12px 20px;text-align:center;box-shadow:0 -1px 0 #fff8 inset}
+.medal .t{font-size:15px;font-weight:600;color:#5b3121;margin:0}
+.medal h1{font-family:"Aref Ruqaa",serif;font-weight:700;font-size:64px;line-height:1.05;margin:0 0 2px;color:#7b1e2a}
+.medal .age{margin:0;font-size:15px;color:#5b3121}
+.beads{display:flex;justify-content:center;gap:6px;padding:12px 0 4px;background:var(--bg)}
+.beads i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:inset -2px -3px 0 #0002}
+
+/* hero */
+.hero{margin-top:14px;background:var(--card);border-radius:24px;padding:20px;border:1px solid var(--line);text-align:center}
+.hero .lbl{margin:0;color:var(--mute);font-weight:600;font-size:15px}
+.big{font-size:56px;font-weight:700;line-height:1.1;margin:4px 0;color:var(--blued);font-variant-numeric:tabular-nums}
+.big small{font-size:18px;font-weight:600;color:var(--mute);margin-inline:4px 10px}
+.hero p{margin:4px 0}
+.hero .meta{color:var(--mute);font-size:15px}
+.bar{height:10px;background:var(--sand);border-radius:99px;overflow:hidden;margin:14px 0 8px}
+.bar b{display:block;height:100%;background:var(--blue);border-radius:99px}
+.hero.late .big{color:var(--late)}.hero.late .bar b{background:var(--late)}
+.next{font-weight:600}
+.hero.late .next{color:var(--late)}
+.hero.run{background:var(--bluebg);border-color:transparent}
+.hero.run .big{color:var(--blued)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.btn{min-height:48px;padding:0 20px;border-radius:16px;border:0;background:var(--btn);color:var(--btnink);font-weight:700;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.soft{background:var(--bluebg);color:var(--blued)}
+.btn[disabled]{opacity:.45;cursor:default}
+
+/* quick actions */
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px;border-radius:20px;border:0;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px}
+.act span.ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--k);color:#fff}
+.act svg{width:26px;height:26px}
+
+h2{font-size:21px;margin:30px 0 10px;line-height:1.2}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:30px}
+.dnav h2{margin:0;text-align:center;flex:1}
+.dnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.dnav button svg{width:20px;height:20px}
+.dnav button[disabled]{opacity:.3}
+.today-link{display:block;margin:4px auto 0;border:0;background:none;color:var(--blued);font-weight:600;min-height:32px}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.tile .n{font-size:30px;font-weight:700;line-height:1.15}
+.tile .n small{font-size:14px;color:var(--mute);font-weight:600;margin-inline-start:4px}
+.tile .l{font-size:14px;color:var(--mute);font-weight:600}
+.tile .d{font-size:13px;color:var(--mute)}
+.tile.f .n{color:var(--blued)}.tile.w .n{color:var(--choc)}.tile.p .n{color:var(--wine)}
+
+/* timeline */
+.list{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.it{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start}
+.it:last-child{border-bottom:0}
+.it .tm{font-weight:700;font-size:15px;min-width:64px;font-variant-numeric:tabular-nums}
+.it .dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--k);color:#fff}
+.it .dot svg{width:20px;height:20px}
+.it .tx b{display:block;font-weight:600}
+.it .tx span{display:block;font-size:14px;color:var(--mute)}
+.empty{padding:28px 18px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+
+/* week */
+.week{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.wk{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.wk:last-child{border-bottom:0}
+.wk .dl{font-size:14px;font-weight:600;grid-row:span 2}
+.wk .dl.cur{color:var(--wine)}
+.hb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.hb i{display:block;height:12px;border-radius:99px;background:var(--c);min-width:3px}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:-2px 0 8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-inline-end:6px;vertical-align:-1px}
+
+/* growth */
+.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gr .tile .n{color:var(--wine)}
+.glist{margin-top:10px}
+
+footer{margin-top:40px;background:var(--blue);color:#2b1813;position:relative;overflow:hidden;text-align:center;padding:28px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+footer svg.lat{position:absolute;inset:0;width:100%;height:100%}
+footer p{position:relative;display:inline-block;margin:0;background:#f2e9de;padding:10px 22px;border-radius:99px;font-weight:600}
+footer p b{font-family:"Aref Ruqaa",serif;font-size:22px;color:#7b1e2a;font-weight:700}
+
+/* sheets */
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(560px,100%);max-height:92vh;border-radius:26px 26px 0 0;margin:auto auto 0;overflow:auto}
+dialog::backdrop{background:#0008}
+@media(min-width:700px){dialog{border-radius:26px;margin:auto}}
+.sh{padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+.sh h3{margin:0 0 4px;font-size:22px}
+.sh .sub{margin:0 0 12px;color:var(--mute);font-size:14px}
+.fld{margin-top:14px}
+.fld>label,.fld>.lb{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.fld .opt{color:var(--mute);font-weight:400;font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.pill{position:relative}
+.pill input{position:absolute;opacity:0;inset:0;margin:0}
+.pill span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;background:var(--sand);font-weight:600;font-size:15px;cursor:pointer}
+.pill input:checked+span{background:var(--btn);color:var(--btnink)}
+.pill input:focus-visible+span{outline:3px solid var(--blued);outline-offset:2px}
+.pill .sw{width:16px;height:16px;border-radius:50%;margin-inline-end:6px;border:1px solid #0003}
+input.in,textarea.in,select.in{width:100%;min-height:48px;font-size:16px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg)}
+textarea.in{min-height:72px;resize:vertical}
+.unit{display:flex;align-items:center;gap:8px}.unit span{color:var(--mute);font-weight:600}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.quick button{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;font-weight:600}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:16px 0 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.acts2{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.acts2 .btn{flex:1 1 140px}
+.del{color:var(--late)!important;border-color:currentColor!important}
+.err{color:var(--late);font-weight:600;font-size:14px;margin:10px 0 0;min-height:1em}
+[hidden]{display:none!important}
+#gate{position:fixed;inset:0;z-index:20;background:var(--blue);display:grid;place-items:center;padding:16px;overflow:auto}
+#gate svg.lat{position:fixed;inset:0;width:100%;height:100%}
+#gate form{position:relative;background:#f2e9de;color:#2b1813;border-radius:28px;padding:26px 20px;width:min(380px,100%);text-align:center}
+#gate h1{font-family:"Aref Ruqaa",serif;font-size:56px;line-height:1.05;margin:0;color:#7b1e2a}
+#gate p{margin:6px 0 0}
+#gate input{margin-top:16px;text-align:center;background:#fbf7f2;color:#2b1813;border-color:#2b18132a}
+#gate .btn{width:100%;margin-top:12px;background:#7b1e2a}
+#gate .err{color:#b23a2a}
+
+.banner{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--winebg);color:var(--wine);font-weight:600;font-size:15px}
+#toast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:9;font-weight:600}
+#toast button{min-height:40px;border:0;border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink);font-weight:700}
+@media(max-width:400px){.big{font-size:46px}.medal h1{font-size:54px}.tile .n{font-size:26px}.act{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.bar b{transition:width .4s}}
+</style>
+</head>
+<body>
+<div id="gate"><svg class="lat" aria-hidden="true"><defs><pattern id="lp2" width="44" height="44" patternUnits="userSpaceOnUse"><g fill="none" stroke="#f2e9de" stroke-opacity=".45" stroke-width="5"><circle cx="0" cy="0" r="22"/><circle cx="44" cy="0" r="22"/><circle cx="0" cy="44" r="22"/><circle cx="44" cy="44" r="22"/><circle cx="22" cy="22" r="22"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#lp2)"/></svg>
+<form id="gateF" novalidate>
+  <p style="font-weight:600;color:#5b3121">الشيخ</p><h1>ناصر</h1>
+  <p id="gateMsg">جارٍ التحقق…</p>
+  <div id="gateFields" hidden>
+    <label for="gateCode" style="display:block;font-weight:600;margin-top:14px">الرمز العائلي</label>
+    <input class="in" id="gateCode" type="password" autocomplete="current-password" dir="ltr">
+    <button class="btn" type="submit" id="gateBtn">دخول</button>
+    <p class="err" id="gateErr"></p>
+  </div>
+</form></div>
+<header>
+  <svg class="lat" aria-hidden="true"><defs><pattern id="lp" width="44" height="44" patternUnits="userSpaceOnUse"><g fill="none" stroke="#f2e9de" stroke-opacity=".45" stroke-width="5"><circle cx="0" cy="0" r="22"/><circle cx="44" cy="0" r="22"/><circle cx="0" cy="44" r="22"/><circle cx="44" cy="44" r="22"/><circle cx="22" cy="22" r="22"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#lp)"/></svg>
+  <div class="wrap">
+    <div class="top">
+      <button class="chip" id="whoBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="whoName">من يسجّل؟</span></button>
+      <div style="display:flex;gap:8px">
+        <button class="chip" id="themeBtn" type="button" aria-label="الوضع الليلي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span id="themeLbl">تلقائي</span></button>
+        <button class="chip" id="setBtn" type="button" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+      </div>
+    </div>
+    <div class="medal">
+      <p class="t">الشيخ</p>
+      <h1>ناصر</h1>
+      <p class="age" id="age">&nbsp;</p>
+    </div>
+  </div>
+</header>
+<div class="beads" aria-hidden="true"><i style="--c:#7b1e2a"></i><i style="--c:#8fb9df"></i><i style="--c:#e8d8c6"></i><i style="--c:#5b3121"></i><i style="--c:#7b1e2a"></i><i style="--c:#8fb9df"></i><i style="--c:#5b3121"></i><i style="--c:#e8d8c6"></i><i style="--c:#7b1e2a"></i></div>
+
+<main class="wrap">
+  <div id="banner" class="banner" hidden></div>
+  <section id="hero" class="hero"><p class="lbl">جارٍ تحميل البيانات…</p></section>
+
+  <div class="acts">
+    <button class="act" type="button" data-new="feed" style="--k:var(--blued)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4v3h-4z"/><path d="M9 5h6l1 4v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9z"/><path d="M8 12h8M8 16h8"/></svg></span>رضاعة</button>
+    <button class="act" type="button" data-new="diaper" style="--k:var(--choc)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h18v4a9 9 0 0 1-18 0z"/><path d="M8 6v3M16 6v3"/></svg></span>إخراج</button>
+    <button class="act" type="button" data-new="pump" style="--k:var(--wine)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg></span>شفط</button>
+    <button class="act" type="button" data-new="growth" style="--k:#a27a3e"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg></span>وزن وطول</button>
+  </div>
+
+  <div class="dnav">
+    <button type="button" id="prevD" aria-label="اليوم السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
+    <h2 id="dayTitle">اليوم</h2>
+    <button type="button" id="nextD" aria-label="اليوم التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </div>
+  <button type="button" class="today-link" id="toToday" hidden>العودة إلى اليوم</button>
+  <div class="tiles" id="tiles"></div>
+
+  <h2>سجلّ اليوم</h2>
+  <div class="list" id="list"><div class="empty">جارٍ التحميل…</div></div>
+
+  <h2>آخر سبعة أيام</h2>
+  <div class="week">
+    <div class="legend"><span style="--c:var(--blue)">الرضعات</span><span style="--c:var(--choc)">مرات الإخراج</span></div>
+    <div id="week"></div>
+  </div>
+
+  <h2>النموّ</h2>
+  <div id="growth"></div>
+</main>
+
+<footer>
+  <svg class="lat" aria-hidden="true"><rect width="100%" height="100%" fill="url(#lp)"/></svg>
+  <p>صُنع بحبّ من <b>خالة نجد</b></p>
+</footer>
+
+<dialog id="sheet"><form class="sh" id="f" novalidate></form></dialog>
+
+<dialog id="who"><form class="sh" id="whoF" novalidate>
+  <h3>من يسجّل الآن؟</h3>
+  <p class="sub">يظهر اسمك بجانب كل ما تسجّله، ويُحفظ على هذا الجهاز.</p>
+  <div class="seg" id="whoList"></div>
+  <div class="fld"><label for="whoNew">أو اكتب اسمًا آخر</label><input class="in" id="whoNew" maxlength="30" placeholder="مثلًا: الجدّة"></div>
+  <p class="err" id="whoErr"></p>
+  <div class="acts2"><button class="btn" type="submit">متابعة</button></div>
+</form></dialog>
+
+<dialog id="settings"><form class="sh" id="setF" novalidate>
+  <h3>الإعدادات</h3>
+  <div class="fld"><label for="sInt">الفترة المعتادة بين الرضعات</label>
+    <div class="unit"><input class="in" id="sInt" type="number" inputmode="decimal" min="1" max="8" step="0.5"><span>ساعات</span></div>
+    <p class="sub" style="margin-top:6px">يُنبَّه في أعلى الصفحة إذا تجاوزت المدة منذ آخر رضعة هذه الفترة. الإعداد مشترك بين الجميع.</p></div>
+  <p class="sub">يبدأ اليوم في الإحصاءات عند منتصف الليل.</p>
+  <div class="acts2"><button class="btn" type="submit">حفظ</button><button class="btn ghost" type="button" data-close>إغلاق</button></div>
+  <div class="acts2"><button class="btn ghost del" type="button" id="sOut">تسجيل الخروج من هذا الجهاز</button></div>
+</form></dialog>
+
+<div id="toast" hidden><span id="toastTx"></span><button type="button" id="toastBtn">تراجع</button></div>
+
+<script>window.dbReady=new Promise(r=>window._dbResolve=r)</script>
+<script type="module" src="fb.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const L='ar-SA-u-nu-arab-ca-gregory';
+const NF=new Intl.NumberFormat(L,{maximumFractionDigits:2});
+const N=n=>NF.format(n);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const BIRTH=new Date(2026,11,15).getTime();
+const PRESETS=['أم ناصر','أبو ناصر','خالة نجد','الجدّة'];
+const METH={breast:'رضاعة طبيعية',formula:'حليب صناعي',expressed:'حليب مشفوط'};
+const SIDE={right:'اليمين',left:'اليسار',both:'الجهتان'};
+const DIA={wet:'بول',dirty:'براز',both:'بول وبراز'};
+const COLORS=[['yellow','أصفر','#e2b93b'],['mustard','خردلي','#c69a2a'],['green','أخضر','#6f8f3a'],['brown','بنّي','#7a4a2a'],['black','أسود','#2a2420'],['pale','شاحب أو أبيض','#efe9dc'],['red','فيه دم','#b2302a']];
+const TEX=[['liquid','سائل'],['soft','طريّ'],['seedy','حُبيبي'],['firm','متماسك'],['hard','قاسٍ']];
+const ICON={
+ feed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4v3h-4z"/><path d="M9 5h6l1 4v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9z"/></svg>',
+ breast:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/></svg>',
+ diaper:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h18v4a9 9 0 0 1-18 0z"/></svg>',
+ pump:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg>',
+ growth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg>'};
+const KCOL={feed:'var(--blued)',diaper:'var(--choc)',pump:'var(--wine)',growth:'#a27a3e'};
+
+let db=null,ready=false,entries=[],timer=null,settings={interval:3,names:[]};
+let me=ls.get('nasser-me')||'';
+const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const addDays=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return d.getTime()};
+let view=dayStart(Date.now());
+const inDay=(e,s)=>e.at>=s&&e.at<addDays(s,1);
+const fTime=t=>new Date(t).toLocaleTimeString(L,{hour:'numeric',minute:'2-digit'});
+const fDay=t=>new Date(t).toLocaleDateString(L,{weekday:'long',day:'numeric',month:'long'});
+const fShort=t=>new Date(t).toLocaleDateString(L,{weekday:'short',day:'numeric'});
+const fDate=t=>new Date(t).toLocaleDateString(L,{day:'numeric',month:'long',year:'numeric'});
+const pad=n=>String(n).padStart(2,'0');
+const toInput=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fromInput=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime():NaN};
+function plural(n,one,two,few,many){if(n===1)return one;if(n===2)return two;const s=N(n);return s+' '+((n%100>=3&&n%100<=10)?few:many)}
+const daysW=n=>plural(n,'يوم واحد','يومان','أيام','يومًا');
+const timesW=n=>n===0?'لا شيء':plural(n,'مرة واحدة','مرتان','مرات','مرة');
+function ageText(){
+  const d=Math.round((dayStart(Date.now())-BIRTH)/864e5);
+  if(d<0)return'';
+  if(d===0)return'وُلد اليوم، حفظه الله';
+  if(d<14)return'عمره '+daysW(d);
+  const w=Math.floor(d/7),r=d%7;
+  const ws=plural(w,'أسبوع واحد','أسبوعان','أسابيع','أسبوعًا');
+  return'عمره '+ws+(r?' و'+daysW(r):'')+' ('+N(d)+' يومًا)';
+}
+function dur(ms){const m=Math.max(0,Math.floor(ms/6e4));return{h:Math.floor(m/60),m:m%60}}
+function clock(ms){const s=Math.max(0,Math.floor(ms/1e3)),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':':'')+String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+
+function stats(s){
+  const es=entries.filter(e=>inDay(e,s));
+  const o={feeds:0,wet:0,dirty:0,ml:0,bmin:0,pump:0,dia:0};
+  for(const e of es){
+    if(e.kind==='feed'){o.feeds++;if(e.method==='breast')o.bmin+=+e.mins||0;else o.ml+=+e.ml||0}
+    else if(e.kind==='diaper'){o.dia++;if(e.type!=='dirty')o.wet++;if(e.type!=='wet')o.dirty++}
+    else if(e.kind==='pump')o.pump+=+e.ml||0;
+  }
+  return o;
+}
+
+function lastFeed(){let l=null;for(const e of entries)if(e.kind==='feed'&&e.at<=Date.now()+6e4&&(!l||e.at>l.at))l=e;return l}
+
+function renderHero(){
+  const h=$('#hero');
+  if(!ready){return}
+  const now=Date.now();
+  if(timer&&timer.active){
+    h.className='hero run';
+    h.innerHTML=`<p class="lbl">رضاعة طبيعية جارية</p><div class="big" id="tclock" dir="ltr">${clock(now-timer.start)}</div>
+    <p class="meta">بدأت الساعة ${fTime(timer.start)}، ${esc(timer.by)}</p>
+    <div class="seg" style="justify-content:center;margin-top:12px">${Object.entries(SIDE).map(([k,v])=>`<button type="button" class="btn ${timer.side===k?'':'ghost'}" data-tside="${k}" style="min-height:44px">${v}</button>`).join('')}</div>
+    <div class="row"><button type="button" class="btn" id="tStop">إنهاء الرضعة وحفظها</button><button type="button" class="btn ghost" id="tCancel">إلغاء المؤقت</button></div>`;
+    return;
+  }
+  const l=lastFeed();
+  if(!l){h.className='hero';h.innerHTML=`<p class="lbl">لم تُسجَّل أي رضعة بعد</p><p class="meta" style="margin:8px 0">ابدئي بتسجيل أول رضعة، أو شغّلي المؤقت عند بدء الرضاعة الطبيعية.</p><div class="row"><button type="button" class="btn" id="tStart">ابدأ مؤقت رضعة طبيعية</button></div>`;return}
+  const el=now-l.at,{h:hh,m:mm}=dur(el),iv=(+settings.interval||3)*36e5,late=el>iv;
+  const det=l.method==='breast'?(l.mins?N(l.mins)+' دقيقة':'')+(l.side?'، '+SIDE[l.side]:''):(l.ml?N(l.ml)+' مل':'');
+  const nextT=l.at+iv;
+  h.className='hero'+(late?' late':'');
+  h.innerHTML=`<p class="lbl">منذ آخر رضعة</p>
+  <div class="big" id="since">${hh?N(hh)+'<small>ساعة</small>':''}${N(mm)}<small>دقيقة</small></div>
+  <p class="meta">${METH[l.method]||'رضعة'}${det?'، '+esc(det):''}، الساعة ${fTime(l.at)}، ${esc(l.by)}</p>
+  <div class="bar"><b style="width:${Math.min(100,el/iv*100).toFixed(1)}%"></b></div>
+  <p class="next">${late?'تأخرت الرضعة عن موعدها المعتاد بـ '+fmtDur(el-iv):'الرضعة التالية المتوقعة نحو الساعة '+fTime(nextT)}</p>
+  <div class="row"><button type="button" class="btn soft" id="tStart">ابدأ مؤقت رضعة طبيعية</button></div>`;
+}
+function fmtDur(ms){const{h,m}=dur(ms);return(h?plural(h,'ساعة','ساعتين','ساعات','ساعة')+(m?' و':''):'')+(m||!h?plural(m,'دقيقة','دقيقتين','دقائق','دقيقة'):'')}
+
+function delta(a,b,u){const d=a-b;if(!d)return'مثل الأمس';return(d>0?'أكثر':'أقل')+' بـ '+N(Math.abs(d))+(u?' '+u:'')+' من الأمس'}
+function renderTiles(){
+  const s=stats(view),p=stats(addDays(view,-1));
+  const T=[['f','الرضعات',s.feeds,p.feeds,''],['w','البول',s.wet,p.wet,''],['w','البراز',s.dirty,p.dirty,''],['f','حليب بالرضّاعة',s.ml,p.ml,'مل'],['f','رضاعة طبيعية',s.bmin,p.bmin,'دقيقة'],['p','حليب مشفوط',s.pump,p.pump,'مل']];
+  $('#tiles').innerHTML=T.map(([c,l,v,pv,u])=>`<div class="tile ${c}"><div class="l">${l}</div><div class="n">${N(v)}${u?`<small>${u}</small>`:''}</div><div class="d">${ready?delta(v,pv,u):''}</div></div>`).join('');
+  const isToday=view===dayStart(Date.now());
+  $('#dayTitle').textContent=isToday?'اليوم، '+fDay(view):fDay(view);
+  $('#nextD').disabled=isToday;$('#toToday').hidden=isToday;
+  $('#age').textContent=ageText();
+}
+function detail(e){
+  const a=[];
+  if(e.kind==='feed'){if(e.method==='breast'){if(e.mins)a.push(N(e.mins)+' دقيقة');if(e.side)a.push(SIDE[e.side])}else if(e.ml)a.push(N(e.ml)+' مل')}
+  if(e.kind==='diaper'){const c=COLORS.find(x=>x[0]===e.color),t=TEX.find(x=>x[0]===e.texture);if(c)a.push('اللون '+c[1]);if(t)a.push(t[1])}
+  if(e.kind==='pump'){if(e.ml)a.push(N(e.ml)+' مل');if(e.side)a.push(SIDE[e.side]);if(e.mins)a.push(N(e.mins)+' دقيقة')}
+  if(e.kind==='growth'){if(e.weight)a.push('الوزن '+N(e.weight)+' كغ');if(e.height)a.push('الطول '+N(e.height)+' سم')}
+  return a;
+}
+const title=e=>e.kind==='feed'?(METH[e.method]||'رضعة'):e.kind==='diaper'?(DIA[e.type]||'إخراج'):e.kind==='pump'?'جلسة شفط':'قياس النموّ';
+function renderList(){
+  const el=$('#list');
+  if(!ready)return;
+  const es=entries.filter(e=>inDay(e,view)).sort((a,b)=>b.at-a.at);
+  if(!es.length){el.innerHTML=`<div class="empty"><b>لا توجد تسجيلات في هذا اليوم</b>استخدموا الأزرار في الأعلى لتسجيل الرضعات والإخراج.</div>`;return}
+  el.innerHTML=es.map(e=>{const d=detail(e);return`<button type="button" class="it" data-edit="${esc(e.id)}"><span class="tm">${fTime(e.at)}</span><span class="dot" style="--k:${KCOL[e.kind]}">${ICON[e.kind==='feed'&&e.method==='breast'?'breast':e.kind]}</span><span class="tx"><b>${title(e)}</b><span>${esc([...d,'سجّلها '+(e.by||'—')].join('، '))}${e.note?'<br>'+esc(e.note):''}</span></span></button>`}).join('');
+}
+function renderWeek(){
+  const days=[];for(let i=6;i>=0;i--)days.push(addDays(view,-i));
+  const st=days.map(stats),mx=Math.max(1,...st.map(s=>Math.max(s.feeds,s.dia)));
+  $('#week').innerHTML=days.map((d,i)=>`<div class="wk"><span class="dl ${d===view?'cur':''}">${fShort(d)}</span>
+  <span class="hb"><i style="--c:var(--blue);width:${st[i].feeds/mx*85}%"></i>${N(st[i].feeds)}</span>
+  <span class="hb"><i style="--c:var(--choc);width:${st[i].dia/mx*85}%"></i>${N(st[i].dia)}</span></div>`).join('');
+}
+function renderGrowth(){
+  const g=entries.filter(e=>e.kind==='growth').sort((a,b)=>b.at-a.at);
+  const el=$('#growth');
+  if(!ready){el.innerHTML='';return}
+  if(!g.length){el.innerHTML=`<div class="list"><div class="empty"><b>لا توجد قياسات بعد</b>سجّلوا الوزن والطول من زر «وزن وطول».</div></div>`;return}
+  const lw=g.find(e=>e.weight),lh=g.find(e=>e.height);
+  const pw=lw&&g.find(e=>e.weight&&e.at<lw.at),ph=lh&&g.find(e=>e.height&&e.at<lh.at);
+  const ch=(a,b,u)=>b?((a-b)>=0?'+':'−')+N(Math.abs(Math.round((a-b)*100)/100))+' '+u+' منذ القياس السابق':'أول قياس';
+  el.innerHTML=`<div class="gr"><div class="tile"><div class="l">آخر وزن</div><div class="n">${lw?N(lw.weight)+'<small>كغ</small>':'—'}</div><div class="d">${lw?fDate(lw.at)+'<br>'+ch(lw.weight,pw&&pw.weight,'كغ'):''}</div></div>
+  <div class="tile"><div class="l">آخر طول</div><div class="n">${lh?N(lh.height)+'<small>سم</small>':'—'}</div><div class="d">${lh?fDate(lh.at)+'<br>'+ch(lh.height,ph&&ph.height,'سم'):''}</div></div></div>
+  <div class="list glist">${g.map(e=>`<button type="button" class="it" data-edit="${esc(e.id)}"><span class="tm">${new Date(e.at).toLocaleDateString(L,{day:'numeric',month:'short'})}</span><span class="dot" style="--k:${KCOL.growth}">${ICON.growth}</span><span class="tx"><b>${esc(detail(e).join('، '))}</b><span>${esc('سجّلها '+(e.by||'—'))}${e.note?'، '+esc(e.note):''}</span></span></button>`).join('')}</div>`;
+}
+function render(){renderHero();renderTiles();renderList();renderWeek();renderGrowth()}
+
+/* forms */
+const pills=(name,opts,val)=>`<div class="seg">${opts.map(([k,v,c])=>`<label class="pill"><input type="radio" name="${name}" value="${k}" ${val===k?'checked':''}><span>${c?`<i class="sw" style="background:${c}"></i>`:''}${v}</span></label>`).join('')}</div>`;
+const timeF=t=>`<div class="fld"><label for="fAt">الوقت</label><input class="in" type="datetime-local" id="fAt" name="at" value="${toInput(t)}"></div>`;
+const noteF=v=>`<div class="fld"><label for="fNote">ملاحظات <span class="opt">(اختياري)</span></label><textarea class="in" id="fNote" name="note" maxlength="300">${esc(v||'')}</textarea></div>`;
+const numF=(id,name,label,u,v,step,opt)=>`<div class="fld"><label for="${id}">${label}${opt?' <span class="opt">(اختياري)</span>':''}</label><div class="unit"><input class="in" id="${id}" name="${name}" type="number" inputmode="decimal" min="0" step="${step}" value="${v??''}"><span>${u}</span></div></div>`;
+let editing=null,touched=false;
+function openForm(kind,e){
+  editing=e||null;touched=false;
+  const v=e||{};const t=e?e.at:Date.now();let h='';
+  if(kind==='feed'){
+    h=`<h3>${e?'تعديل الرضعة':'تسجيل رضعة'}</h3>
+    <div class="fld"><span class="lb">نوع الرضاعة</span>${pills('method',[['breast','طبيعية'],['formula','صناعي'],['expressed','حليب مشفوط']],v.method||'breast')}</div>
+    <div data-show="method=breast"><div class="fld"><span class="lb">الجهة</span>${pills('side',Object.entries(SIDE),v.side||'')}</div>
+    ${e?'':`<div class="acts2"><button class="btn soft" type="button" id="fTimer">ابدأ المؤقت الآن</button></div><p class="or">أو سجّلها يدويًا</p>`}
+    ${numF('fMins','mins','المدة','دقيقة',v.mins,1)}</div>
+    <div data-show="method=formula,expressed">${numF('fMl','ml','الكمية','مل',v.ml,5)}<div class="quick">${[30,60,90,120,150].map(n=>`<button type="button" data-ml="${n}">${N(n)} مل</button>`).join('')}</div></div>`;
+  }else if(kind==='diaper'){
+    h=`<h3>${e?'تعديل الإخراج':'تسجيل إخراج'}</h3>
+    <div class="fld"><span class="lb">النوع</span>${pills('type',Object.entries(DIA),v.type||'')}</div>
+    <div data-show="type=dirty,both"><div class="fld"><span class="lb">لون البراز <span class="opt">(اختياري)</span></span>${pills('color',COLORS,v.color||'')}</div>
+    <div class="fld"><span class="lb">القوام <span class="opt">(اختياري)</span></span>${pills('texture',TEX,v.texture||'')}</div></div>`;
+  }else if(kind==='pump'){
+    h=`<h3>${e?'تعديل جلسة الشفط':'تسجيل جلسة شفط'}</h3><p class="sub">كمية الحليب الناتجة من الشفط. أما إعطاء الحليب المشفوط للطفل فيُسجَّل رضعةً من نوع «حليب مشفوط».</p>
+    ${numF('fMl','ml','الكمية','مل',v.ml,5)}
+    <div class="fld"><span class="lb">الجهة <span class="opt">(اختياري)</span></span>${pills('side',Object.entries(SIDE),v.side||'')}</div>
+    ${numF('fMins','mins','المدة','دقيقة',v.mins,1,true)}`;
+  }else{
+    h=`<h3>${e?'تعديل القياس':'تسجيل الوزن والطول'}</h3><p class="sub">يكفي أحدهما.</p>
+    ${numF('fW','weight','الوزن','كغ',v.weight,0.01)}${numF('fH','height','الطول','سم',v.height,0.1)}`;
+  }
+  h+=timeF(t)+noteF(v.note)+`<p class="err" id="fErr"></p><div class="acts2"><button class="btn" type="submit">${e?'حفظ التعديل':'حفظ'}</button>${e?'<button class="btn ghost del" type="button" id="fDel">حذف</button>':''}<button class="btn ghost" type="button" data-close>إلغاء</button></div>${e?`<p class="sub" style="margin-top:10px">سجّلها ${esc(e.by||'—')}</p>`:''}`;
+  const f=$('#f');f.innerHTML=h;f.dataset.kind=kind;
+  showIf();$('#sheet').showModal();
+}
+function showIf(){
+  const fd=new FormData($('#f'));
+  for(const el of document.querySelectorAll('#f [data-show]')){const[k,vs]=el.dataset.show.split('=');el.hidden=!vs.split(',').includes(fd.get(k))}
+}
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function put(o){if(!db){toast('لا يمكن الحفظ: قاعدة البيانات غير متصلة');return false}
+  try{db.doc('entries/'+o.id).set(o);return true}catch(err){toast('تعذّر الحفظ، حاولوا مرة أخرى');return false}}
+
+$('#f').addEventListener('change',showIf);
+$('#f').addEventListener('input',e=>{if(e.target.id==='fAt')touched=true});
+$('#f').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ml){$('#fMl').value=b.dataset.ml}
+  if(b.id==='fTimer'){const s=new FormData($('#f')).get('side')||'';await startTimer(s);$('#sheet').close()}
+  if(b.id==='fDel'){
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الحذف';return}
+    const o=editing;$('#sheet').close();
+    try{await db.doc('entries/'+o.id).delete();toast('حُذف التسجيل',()=>put(o))}catch{toast('تعذّر الحذف')}
+  }
+});
+$('#f').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const f=$('#f'),fd=new FormData(f),kind=f.dataset.kind,err=$('#fErr');
+  const num=k=>{const v=parseFloat(fd.get(k));return isFinite(v)&&v>0?v:null};
+  let at=editing?editing.at:Date.now();
+  if(touched||editing){const p=fromInput(fd.get('at'));if(isFinite(p))at=p}
+  const o={id:editing?editing.id:id(),kind,at,by:editing?editing.by:(me||'—'),note:(fd.get('note')||'').trim()};
+  if(editing&&editing.created)o.created=editing.created;else o.created=Date.now();
+  if(editing)o.editedBy=me||'—';
+  if(kind==='feed'){o.method=fd.get('method');
+    if(o.method==='breast'){o.side=fd.get('side')||'';o.mins=num('mins');if(!o.mins){err.textContent='اكتبوا مدة الرضعة بالدقائق، أو استخدموا المؤقت.';return}}
+    else{o.ml=num('ml');if(!o.ml){err.textContent='اكتبوا كمية الحليب بالمليلتر.';return}}}
+  if(kind==='diaper'){o.type=fd.get('type');if(!o.type){err.textContent='اختاروا النوع: بول أو براز أو كلاهما.';return}
+    if(o.type!=='wet'){o.color=fd.get('color')||'';o.texture=fd.get('texture')||''}}
+  if(kind==='pump'){o.ml=num('ml');o.side=fd.get('side')||'';o.mins=num('mins');if(!o.ml){err.textContent='اكتبوا كمية الحليب المشفوط بالمليلتر.';return}}
+  if(kind==='growth'){o.weight=num('weight');o.height=num('height');if(!o.weight&&!o.height){err.textContent='اكتبوا الوزن أو الطول.';return}}
+  for(const k in o)if(o[k]===null||o[k]===undefined)delete o[k];
+  if(await put(o)){$('#sheet').close();toast(editing?'حُفظ التعديل':'سُجِّل بنجاح');if(!inDay(o,view)&&kind!=='growth'){view=dayStart(o.at);render()}}
+});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)c.closest('dialog').close()});
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
+
+/* timer */
+async function startTimer(side){
+  if(!db){toast('لا يمكن تشغيل المؤقت: قاعدة البيانات غير متصلة');return}
+  if(timer&&timer.active){toast('هناك مؤقت يعمل بالفعل');return}
+  try{await db.doc('state/timer').set({active:true,start:Date.now(),side:side||'',by:me||'—'})}catch{toast('تعذّر تشغيل المؤقت')}
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.new){if(!me){askWho(()=>openForm(b.dataset.new));return}openForm(b.dataset.new)}
+  if(b.dataset.edit){const en=entries.find(x=>x.id===b.dataset.edit);if(en)openForm(en.kind,en)}
+  if(b.id==='tStart'){if(!me){askWho(()=>startTimer(''));return}startTimer('')}
+  if(b.dataset.tside&&timer){try{await db.doc('state/timer').set({...timer,side:b.dataset.tside})}catch{}}
+  if(b.id==='tStop'&&timer){
+    const t=timer,mins=Math.max(1,Math.round((Date.now()-t.start)/6e4));
+    const o={id:id(),kind:'feed',method:'breast',side:t.side||'',mins,at:t.start,by:t.by||me||'—',note:'',created:Date.now()};
+    if(await put(o)){try{await db.doc('state/timer').set({active:false})}catch{}toast('حُفظت الرضعة: '+N(mins)+' دقيقة')}
+  }
+  if(b.id==='tCancel'&&timer){
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الإلغاء';return}
+    const t=timer;try{await db.doc('state/timer').set({active:false});toast('أُلغي المؤقت',()=>db.doc('state/timer').set(t))}catch{}
+  }
+});
+setInterval(()=>{const c=$('#tclock');if(c&&timer&&timer.active)c.textContent=clock(Date.now()-timer.start)},1000);
+setInterval(()=>{if(!$('#tclock'))renderHero();const t=dayStart(Date.now());if($('#age'))$('#age').textContent=ageText()},30000);
+
+/* day nav */
+$('#prevD').onclick=()=>{view=addDays(view,-1);render()};
+$('#nextD').onclick=()=>{const n=addDays(view,1);if(n<=dayStart(Date.now())){view=n;render()}};
+$('#toToday').onclick=()=>{view=dayStart(Date.now());render()};
+
+/* who */
+let afterWho=null;
+function askWho(cb){
+  afterWho=cb||null;
+  const names=[...new Set([...PRESETS,...(settings.names||[])])];
+  $('#whoList').innerHTML=pills('who',names.map(n=>[esc(n),esc(n)]),esc(me));
+  $('#whoNew').value='';$('#whoErr').textContent='';
+  $('#who').showModal();
+}
+$('#whoF').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const typed=$('#whoNew').value.trim(),pick=new FormData($('#whoF')).get('who');
+  const n=typed||pick;if(!n){$('#whoErr').textContent='اختاروا اسمًا أو اكتبوه.';return}
+  me=n;ls.set('nasser-me',me);$('#whoName').textContent=me;$('#who').close();
+  if(typed&&db&&!PRESETS.includes(typed)&&!(settings.names||[]).includes(typed)){try{await db.doc('state/settings').set({...settings,names:[...(settings.names||[]),typed]})}catch{}}
+  const cb=afterWho;afterWho=null;if(cb)cb();
+});
+$('#whoBtn').onclick=()=>askWho();
+if(me)$('#whoName').textContent=me;
+
+/* settings */
+$('#setBtn').onclick=()=>{$('#sInt').value=settings.interval||3;$('#settings').showModal()};
+$('#setF').addEventListener('submit',async e=>{e.preventDefault();const v=parseFloat($('#sInt').value);
+  if(!(v>=1&&v<=8)){toast('اختاروا فترة بين ساعة وثماني ساعات');return}
+  if(!db){toast('قاعدة البيانات غير متصلة');return}
+  try{await db.doc('state/settings').set({...settings,interval:v});$('#settings').close();toast('حُفظت الإعدادات')}catch{toast('تعذّر الحفظ')}});
+
+/* theme */
+const root=document.documentElement,viewerTheme=root.dataset.theme||'';
+const TL={auto:'تلقائي',dark:'ليلي',light:'نهاري'};
+let theme=ls.get('nasser-theme')||'auto';
+function applyTheme(){if(theme==='auto'){if(viewerTheme)root.dataset.theme=viewerTheme;else delete root.dataset.theme}else root.dataset.theme=theme;$('#themeLbl').textContent=TL[theme]}
+$('#themeBtn').onclick=()=>{theme={auto:'dark',dark:'light',light:'auto'}[theme];ls.set('nasser-theme',theme);applyTheme()};
+applyTheme();
+
+/* toast */
+let tt=null,undoFn=null;
+function toast(msg,undo){$('#toastTx').textContent=msg;undoFn=undo||null;$('#toastBtn').hidden=!undo;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('#toast').hidden=true},undo?7000:3000)}
+$('#toastBtn').onclick=()=>{if(undoFn)undoFn();$('#toast').hidden=true};
+
+function banner(t){const b=$('#banner');b.textContent=t;b.hidden=!t}
+
+render();
+
+/* data */
+$('#sOut').onclick=()=>{if(window.nasserSignOut)window.nasserSignOut()};
+addEventListener('dberr',()=>toast('تعذّر حفظ آخر تغيير، تحقّقوا من الاتصال'));
+(async()=>{
+  try{db=await window.dbReady}catch{db=null}
+  const slow=setTimeout(()=>banner('الاتصال بطيء، ما زلنا نحاول تحميل البيانات…'),10000);
+  if(!db){clearTimeout(slow);ready=true;banner('تعذّر الاتصال بقاعدة البيانات. أعيدوا فتح الصفحة.');render();return}
+  db.collection('entries').onSnapshot(s=>{clearTimeout(slow);banner('');entries=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}}).filter(e=>isFinite(e.at));ready=true;render();if(!me)askWho()},()=>{clearTimeout(slow);banner('تعذّر قراءة البيانات. أعيدوا فتح الصفحة.')});
+  db.doc('state/timer').onSnapshot(s=>{timer=s.exists?s.data():null;renderHero()},()=>{});
+  db.doc('state/settings').onSnapshot(s=>{if(s.exists)settings={interval:3,names:[],...s.data()};render()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
