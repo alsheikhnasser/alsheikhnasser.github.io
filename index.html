@@ -183,6 +183,15 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 #memView .mn{white-space:pre-line;margin:10px 0 0}
 .toggle{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:16px;background:var(--sand);font-weight:600;cursor:pointer}
 .toggle input{width:22px;height:22px;accent-color:var(--wine)}
+#promo{overflow:hidden}
+#promo .ph{position:relative;height:150px;background:#8fb9df;display:grid;place-items:center}
+#promo .ph svg.lat{position:absolute;inset:0;width:100%;height:100%}
+#promo .ph .ic{position:relative;width:86px;height:86px;border-radius:50%;background:#f2e9de;display:grid;place-items:center;color:#7b1e2a;box-shadow:0 10px 24px #2b181333}
+#promo .ph .ic svg{width:42px;height:42px}
+#promo .sh{text-align:center}
+#promo h3{font-family:"Aref Ruqaa",serif;font-size:40px;line-height:1.15;color:var(--wine);margin:6px 0 6px}
+#promo p{margin:0 auto;max-width:34ch;color:var(--ink)}
+#promo .acts2{flex-direction:column}#promo .acts2 .btn{flex:none;width:100%}
 .ntf{margin-top:18px;padding:14px;border-radius:18px;background:var(--bluebg)}
 .ntf h4{margin:0 0 4px;font-size:17px}
 .ntf p{margin:0 0 10px;font-size:14px;color:var(--mute)}
@@ -327,6 +336,13 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   <p class="err" id="mErr"></p>
   <div class="acts2"><button class="btn" type="submit" id="mSave">حفظ الذكرى</button><button class="btn ghost del" type="button" id="mDel" hidden>حذف</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>
 </form></dialog>
+
+<dialog id="promo"><div class="ph"><svg class="lat" aria-hidden="true"><rect width="100%" height="100%" fill="url(#lp)"/></svg><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg></span></div>
+  <div class="sh"><span class="badge">ميزة جديدة</span>
+  <h3>ذكريات نصوري</h3>
+  <p>أضيفوا ذكرى جميلة عشتموها مع نصوري، بصورها وتاريخها، لتبقى محفوظة للعائلة كلها ونعود إليها حين يكبر.</p>
+  <div class="acts2"><button class="btn" type="button" id="promoGo">أضيفوا ذكرى الآن</button><button class="btn ghost" type="button" id="promoLater">لاحقًا</button></div></div>
+</dialog>
 
 <dialog id="memView"><div id="mvBody"></div></dialog>
 
@@ -593,7 +609,7 @@ $('#whoF').addEventListener('submit',async e=>{
   const n=typed||pick;if(!n){$('#whoErr').textContent='اختاروا اسمًا أو اكتبوه.';return}
   me=n;ls.set('nasser-me',me);$('#whoName').textContent=me;$('#who').close();
   if(typed&&db&&!PRESETS.includes(typed)&&!(settings.names||[]).includes(typed)){try{await db.doc('state/settings').set({...settings,names:[...(settings.names||[]),typed]})}catch{}}
-  const cb=afterWho;afterWho=null;if(cb)cb();
+  const cb=afterWho;afterWho=null;if(cb)cb();else setTimeout(maybePromo,400);
 });
 $('#whoBtn').onclick=()=>askWho();
 if(me)$('#whoName').textContent=me;
@@ -742,6 +758,17 @@ function viewMem(m){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mem]');if(!b)return;const m=mems.find(x=>x.id===b.dataset.mem);if(m)viewMem(m)});
 
+/* one-time announcement */
+let promoDone=false;
+function maybePromo(){
+  if(promoDone||!me||ls.get('nasser-promo-memories'))return;
+  if(document.querySelector('dialog[open]'))return;
+  promoDone=true;ls.set('nasser-promo-memories','1');
+  $('#promo').showModal();
+}
+$('#promoGo').onclick=()=>{$('#promo').close();location.hash='memories';showTab('mem');openMem()};
+$('#promoLater').onclick=()=>$('#promo').close();
+
 /* notifications UI */
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -785,7 +812,7 @@ addEventListener('dberr',()=>toast('تعذّر حفظ آخر تغيير، تحق
   try{db=await window.dbReady}catch{db=null}
   const slow=setTimeout(()=>banner('الاتصال بطيء، ما زلنا نحاول تحميل البيانات…'),10000);
   if(!db){clearTimeout(slow);ready=true;banner('تعذّر الاتصال بقاعدة البيانات. أعيدوا فتح الصفحة.');render();return}
-  db.collection('entries').onSnapshot(s=>{clearTimeout(slow);banner('');entries=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}}).filter(e=>isFinite(e.at));ready=true;render();if(!me)askWho()},e=>{clearTimeout(slow);const c=(e&&e.code)||'';banner(c==='permission-denied'?'قاعدة البيانات رفضت القراءة (permission-denied). معرّف هذا الحساب: '+(window.nasserUid||'—'):'تعذّر قراءة البيانات ('+(c||'خطأ غير معروف')+'). أعيدوا فتح الصفحة.')});
+  db.collection('entries').onSnapshot(s=>{clearTimeout(slow);banner('');entries=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}}).filter(e=>isFinite(e.at));ready=true;render();if(!me)askWho();else setTimeout(maybePromo,600)},e=>{clearTimeout(slow);const c=(e&&e.code)||'';banner(c==='permission-denied'?'قاعدة البيانات رفضت القراءة (permission-denied). معرّف هذا الحساب: '+(window.nasserUid||'—'):'تعذّر قراءة البيانات ('+(c||'خطأ غير معروف')+'). أعيدوا فتح الصفحة.')});
   db.doc('state/timer').onSnapshot(s=>{timer=s.exists?s.data():null;renderHero()},()=>{});
   if(location.hash==='#memories')memSub();
   db.doc('state/settings').onSnapshot(s=>{if(s.exists)settings={interval:3,names:[],...s.data()};render()},()=>{});
