@@ -9,3 +9,5 @@ export const firebaseConfig = {
 };
 // البريد الخاص بحساب العائلة في Firebase (كلمة مروره هي الرمز العائلي).
 export const familyEmail = "family@nasser.app";
+// المفتاح العام للإشعارات (Web Push certificate) من إعدادات Cloud Messaging. ليس سرّيًا.
+export const vapidKey = "";

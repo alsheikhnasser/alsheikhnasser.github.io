@@ -147,6 +147,46 @@ textarea.in{min-height:72px;resize:vertical}
 .del{color:var(--late)!important;border-color:currentColor!important}
 .err{color:var(--late);font-weight:600;font-size:14px;margin:10px 0 0;min-height:1em}
 [hidden]{display:none!important}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;inset:auto 0 0 0;z-index:8;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:16px;background:none;font-weight:700;font-size:16px;color:var(--mute)}
+.tabs button svg{width:22px;height:22px}
+.tabs button[aria-current=page]{background:var(--winebg);color:var(--wine)}
+.memtop{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px}
+.memtop h2{margin:0;font-size:28px}
+.memtop p{margin:4px 0 0;color:var(--mute)}
+.mfil{display:flex;gap:8px;margin-top:16px}
+.mmonth{font-size:17px;color:var(--mute);margin:26px 0 10px;font-weight:700}
+.mem{display:block;width:100%;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:24px;padding:0;margin-bottom:14px;overflow:hidden}
+.mem.sp{border:2px solid var(--wine)}
+.mg{display:grid;gap:3px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mg img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:1}
+.mg.n1{grid-template-columns:1fr}.mg.n1 img{aspect-ratio:4/3}
+.mg.n3 img:first-child{grid-row:span 2;aspect-ratio:auto}
+.mg .more{position:relative}.mg .more b{position:absolute;inset:0;display:grid;place-items:center;background:#0008;color:#fff;font-size:24px}
+.mb{padding:14px 16px 16px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--wine);color:#fff7ef;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700;margin-bottom:6px}
+.mb h3{margin:0;font-size:19px;line-height:1.35}
+.mb .md{color:var(--mute);font-size:14px;margin-top:2px}
+.mb .mn{margin:8px 0 0;font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.pv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.pv div{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--sand)}
+.pv img{width:100%;height:100%;object-fit:cover}
+.pv button{position:absolute;top:4px;inset-inline-start:4px;width:30px;height:30px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;line-height:1}
+.addph{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:2px dashed var(--line);border-radius:16px;font-weight:600;cursor:pointer;position:relative}
+.addph input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#000;border-radius:20px 20px 0 0}
+.gal img{flex:none;width:100%;max-height:62vh;object-fit:contain;scroll-snap-align:center;background:#000}
+.galnav{display:flex;justify-content:center;gap:6px;padding:8px 0 0}
+.galnav i{width:8px;height:8px;border-radius:50%;background:var(--sand)}.galnav i.on{background:var(--wine)}
+#memView .sh{padding-top:14px}
+#memView .mn{white-space:pre-line;margin:10px 0 0}
+.toggle{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:16px;background:var(--sand);font-weight:600;cursor:pointer}
+.toggle input{width:22px;height:22px;accent-color:var(--wine)}
+.ntf{margin-top:18px;padding:14px;border-radius:18px;background:var(--bluebg)}
+.ntf h4{margin:0 0 4px;font-size:17px}
+.ntf p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.ntf ol{margin:0 0 10px;padding-inline-start:20px;font-size:14px}
 #gate{position:fixed;inset:0;z-index:20;background:var(--blue);display:grid;place-items:center;padding:16px;overflow:auto}
 #gate svg.lat{position:fixed;inset:0;width:100%;height:100%}
 #gate form{position:relative;background:#f2e9de;color:#2b1813;border-radius:28px;padding:26px 20px;width:min(380px,100%);text-align:center}
@@ -157,7 +197,7 @@ textarea.in{min-height:72px;resize:vertical}
 #gate .err{color:#b23a2a}
 
 .banner{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--winebg);color:var(--wine);font-weight:600;font-size:15px}
-#toast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:9;font-weight:600}
+#toast{position:fixed;inset-inline:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:9;font-weight:600}
 #toast button{min-height:40px;border:0;border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink);font-weight:700}
 @media(max-width:400px){.big{font-size:46px}.medal h1{font-size:54px}.tile .n{font-size:26px}.act{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.bar b{transition:width .4s}}
@@ -194,7 +234,7 @@ textarea.in{min-height:72px;resize:vertical}
 </header>
 <div class="beads" aria-hidden="true"><i style="--c:#7b1e2a"></i><i style="--c:#8fb9df"></i><i style="--c:#e8d8c6"></i><i style="--c:#5b3121"></i><i style="--c:#7b1e2a"></i><i style="--c:#8fb9df"></i><i style="--c:#5b3121"></i><i style="--c:#e8d8c6"></i><i style="--c:#7b1e2a"></i></div>
 
-<main class="wrap">
+<main class="wrap" id="vTrack">
   <div id="banner" class="banner" hidden></div>
   <section id="hero" class="hero"><p class="lbl">جارٍ تحميل البيانات…</p></section>
 
@@ -226,6 +266,18 @@ textarea.in{min-height:72px;resize:vertical}
   <div id="growth"></div>
 </main>
 
+<main class="wrap" id="vMem" hidden>
+  <div class="memtop">
+    <div><h2>ذكريات ناصر</h2><p>لحظاته وأيامه المميزة، محفوظة للعائلة كلها.</p></div>
+    <button class="btn" type="button" id="addMem">إضافة ذكرى</button>
+  </div>
+  <div class="mfil seg">
+    <label class="pill"><input type="radio" name="mf" value="all" checked><span>كل الذكريات</span></label>
+    <label class="pill"><input type="radio" name="mf" value="sp"><span>الأيام المميزة</span></label>
+  </div>
+  <div id="memList"><div class="list"><div class="empty">جارٍ التحميل…</div></div></div>
+</main>
+
 <footer>
   <svg class="lat" aria-hidden="true"><rect width="100%" height="100%" fill="url(#lp)"/></svg>
   <p>صُنع بحبّ من <b>خالة نجد</b></p>
@@ -248,9 +300,35 @@ textarea.in{min-height:72px;resize:vertical}
     <div class="unit"><input class="in" id="sInt" type="number" inputmode="decimal" min="1" max="8" step="0.5"><span>ساعات</span></div>
     <p class="sub" style="margin-top:6px">يُنبَّه في أعلى الصفحة إذا تجاوزت المدة منذ آخر رضعة هذه الفترة. الإعداد مشترك بين الجميع.</p></div>
   <p class="sub">يبدأ اليوم في الإحصاءات عند منتصف الليل.</p>
+  <div class="ntf" id="ntf">
+    <h4>إشعار اقتراب الرضعة</h4>
+    <p>يصل إلى هذا الجهاز قبل موعد الرضعة المتوقع بنحو ٢٠ دقيقة، ثم مرة أخرى إذا تأخرت.</p>
+    <div id="ntfBody"></div>
+  </div>
   <div class="acts2"><button class="btn" type="submit">حفظ</button><button class="btn ghost" type="button" data-close>إغلاق</button></div>
   <div class="acts2"><button class="btn ghost del" type="button" id="sOut">تسجيل الخروج من هذا الجهاز</button></div>
 </form></dialog>
+
+<nav class="tabs" aria-label="الأقسام">
+  <button type="button" data-tab="track" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4v3h-4z"/><path d="M9 5h6l1 4v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9z"/></svg>المتابعة</button>
+  <button type="button" data-tab="mem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>الذكريات</button>
+</nav>
+
+<dialog id="memSheet"><form class="sh" id="mf" novalidate>
+  <h3 id="mfTitle">إضافة ذكرى</h3>
+  <div class="fld"><label for="mTitle">العنوان</label><input class="in" id="mTitle" maxlength="80" placeholder="مثلًا: أول ابتسامة"></div>
+  <div class="quick" id="mPresets"></div>
+  <div class="fld"><label class="toggle"><input type="checkbox" id="mSp">يوم مميز</label></div>
+  <div class="fld"><label for="mAt">التاريخ والوقت</label><input class="in" type="datetime-local" id="mAt"></div>
+  <div class="fld"><label for="mNote">الوصف <span class="opt">(اختياري)</span></label><textarea class="in" id="mNote" maxlength="1000"></textarea></div>
+  <div class="fld"><span class="lb">الصور <span class="opt">(حتى ٨ صور)</span></span>
+    <label class="addph"><input type="file" id="mFiles" accept="image/*" multiple>إضافة صور</label>
+    <div class="pv" id="mPv"></div></div>
+  <p class="err" id="mErr"></p>
+  <div class="acts2"><button class="btn" type="submit" id="mSave">حفظ الذكرى</button><button class="btn ghost del" type="button" id="mDel" hidden>حذف</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>
+</form></dialog>
+
+<dialog id="memView"><div id="mvBody"></div></dialog>
 
 <div id="toast" hidden><span id="toastTx"></span><button type="button" id="toastBtn">تراجع</button></div>
 
@@ -535,6 +613,161 @@ function applyTheme(){if(theme==='auto'){if(viewerTheme)root.dataset.theme=viewe
 $('#themeBtn').onclick=()=>{theme={auto:'dark',dark:'light',light:'auto'}[theme];ls.set('nasser-theme',theme);applyTheme()};
 applyTheme();
 
+/* tabs */
+function showTab(t){
+  const mem=t==='mem';$('#vTrack').hidden=mem;$('#vMem').hidden=!mem;
+  for(const b of document.querySelectorAll('[data-tab]'))b.toggleAttribute('aria-current',b.dataset.tab===t),b.dataset.tab===t&&b.setAttribute('aria-current','page');
+  if(mem)memSub();
+  scrollTo(0,0);
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==='mem')location.hash='memories';else history.replaceState(null,'',location.pathname);showTab(t)});
+addEventListener('hashchange',()=>showTab(location.hash==='#memories'?'mem':'track'));
+
+/* memories */
+let mems=[],memReady=false,memSubbed=false,mFilter='all';
+const PRE=['أول ابتسامة','أول استحمام','أول خروج من البيت','زيارة الأهل','أسبوعه الأول','شهره الأول','أول ضحكة'];
+const ageAt=t=>{const d=Math.round((dayStart(t)-BIRTH)/864e5);return d<0?'':d===0?'يوم ولادته':'عمره '+daysW(d)};
+function memSub(){
+  if(memSubbed||!db)return;memSubbed=true;
+  db.collection('memories').onSnapshot(s=>{mems=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}}).filter(m=>isFinite(m.at));memReady=true;renderMems()},()=>{$('#memList').innerHTML='<div class="list"><div class="empty"><b>تعذّر تحميل الذكريات</b>أعيدوا فتح الصفحة.</div></div>'});
+}
+function grid(th){
+  const n=th.length;if(!n)return'';
+  const shown=th.slice(0,n>4?4:n);
+  return`<div class="mg n${Math.min(n,4)}">${shown.map((t,i)=>i===3&&n>4?`<span class="more"><img src="${esc(t)}" alt=""><b>+${N(n-4)}</b></span>`:`<img src="${esc(t)}" alt="">`).join('')}</div>`;
+}
+function renderMems(){
+  const el=$('#memList');if(!memReady)return;
+  const list=mems.filter(m=>mFilter==='all'||m.special).sort((a,b)=>b.at-a.at);
+  if(!list.length){el.innerHTML=`<div class="list" style="margin-top:16px"><div class="empty"><b>${mFilter==='sp'?'لا توجد أيام مميزة بعد':'لا توجد ذكريات بعد'}</b>أضيفوا أول لحظة لناصر بصورها من زر «إضافة ذكرى».</div></div>`;return}
+  let h='',last='';
+  for(const m of list){
+    const mo=new Date(m.at).toLocaleDateString(L,{month:'long',year:'numeric'});
+    if(mo!==last){h+=`<p class="mmonth">${mo}</p>`;last=mo}
+    h+=`<button type="button" class="mem ${m.special?'sp':''}" data-mem="${esc(m.id)}">${grid(m.thumbs||[])}<div class="mb">${m.special?'<span class="badge">يوم مميز</span>':''}<h3>${esc(m.title)}</h3><p class="md">${fDate(m.at)}، الساعة ${fTime(m.at)}${ageAt(m.at)?'، '+ageAt(m.at):''}</p>${m.note?`<p class="mn">${esc(m.note)}</p>`:''}<p class="md">أضافها ${esc(m.by||'—')}</p></div></button>`;
+  }
+  el.innerHTML=h;
+}
+document.querySelectorAll('input[name=mf]').forEach(r=>r.onchange=()=>{mFilter=r.value;renderMems()});
+
+/* compress */
+async function compress(file,max,q){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    let d=c.toDataURL('image/jpeg',q);
+    while(d.length>850000&&q>0.35){q-=0.1;d=c.toDataURL('image/jpeg',q)}
+    return d;
+  }finally{URL.revokeObjectURL(url)}
+}
+
+/* memory form */
+let mEdit=null,mPh=[],mTouched=false;
+$('#mPresets').innerHTML=PRE.map(p=>`<button type="button" data-pre="${p}">${p}</button>`).join('');
+$('#mPresets').onclick=e=>{const b=e.target.closest('[data-pre]');if(!b)return;$('#mTitle').value=b.dataset.pre;$('#mSp').checked=true};
+function drawPv(){$('#mPv').innerHTML=mPh.map((p,i)=>`<div><img src="${esc(p.thumb)}" alt=""><button type="button" data-rm="${i}" aria-label="إزالة الصورة">×</button></div>`).join('')}
+$('#mPv').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;mPh.splice(+b.dataset.rm,1);drawPv()};
+$('#mAt').addEventListener('input',()=>mTouched=true);
+function openMem(m){
+  if(!me){askWho(()=>openMem(m));return}
+  mEdit=m||null;mTouched=false;
+  $('#mfTitle').textContent=m?'تعديل الذكرى':'إضافة ذكرى';
+  $('#mTitle').value=m?m.title:'';$('#mSp').checked=!!(m&&m.special);$('#mNote').value=m?m.note||'':'';
+  $('#mAt').value=toInput(m?m.at:Date.now());$('#mErr').textContent='';$('#mFiles').value='';
+  mPh=m?(m.photos||[]).map((id,i)=>({id,thumb:(m.thumbs||[])[i]||''})):[];
+  drawPv();$('#mDel').hidden=!m;$('#mDel').textContent='حذف';delete $('#mDel').dataset.sure;
+  $('#mSave').disabled=false;$('#mSave').textContent='حفظ الذكرى';
+  $('#memSheet').showModal();
+}
+$('#addMem').onclick=()=>openMem();
+$('#mFiles').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';
+  const room=8-mPh.length;if(files.length>room)toast('الحد الأقصى ٨ صور للذكرى الواحدة');
+  $('#mErr').textContent='جارٍ تجهيز الصور…';$('#mSave').disabled=true;
+  for(const f of files.slice(0,Math.max(0,room))){
+    try{mPh.push({file:f,thumb:await compress(f,480,0.72)});drawPv()}catch{toast('تعذّرت قراءة إحدى الصور')}
+  }
+  $('#mErr').textContent='';$('#mSave').disabled=false;
+});
+$('#mf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const title=$('#mTitle').value.trim();
+  if(!title){$('#mErr').textContent='اكتبوا عنوانًا للذكرى.';return}
+  if(!db){toast('قاعدة البيانات غير متصلة');return}
+  $('#mSave').disabled=true;$('#mSave').textContent='جارٍ الحفظ…';
+  const id=mEdit?mEdit.id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  let at=mEdit?mEdit.at:Date.now();if(mTouched||mEdit){const p=fromInput($('#mAt').value);if(isFinite(p))at=p}
+  const photos=[],thumbs=[];
+  try{
+    for(const p of mPh){
+      if(p.id){photos.push(p.id);thumbs.push(p.thumb);continue}
+      const full=await compress(p.file,1600,0.82),pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+      await db.doc('photos/'+pid).set({data:full,memory:id,at:Date.now()});
+      photos.push(pid);thumbs.push(p.thumb);
+    }
+  }catch{$('#mErr').textContent='تعذّر حفظ إحدى الصور، حاولوا مرة أخرى.';$('#mSave').disabled=false;$('#mSave').textContent='حفظ الذكرى';return}
+  if(mEdit)for(const old of mEdit.photos||[])if(!photos.includes(old))db.doc('photos/'+old).delete();
+  const o={id,title,special:$('#mSp').checked,at,note:$('#mNote').value.trim(),photos,thumbs,by:mEdit?mEdit.by||me:me,created:mEdit?mEdit.created||Date.now():Date.now()};
+  if(mEdit)o.editedBy=me;
+  await db.doc('memories/'+id).set(o);
+  $('#memSheet').close();toast(mEdit?'حُفظ التعديل':'أُضيفت الذكرى');
+});
+$('#mDel').onclick=async()=>{
+  const b=$('#mDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد حذف الذكرى وصورها';return}
+  const m=mEdit;$('#memSheet').close();
+  for(const p of m.photos||[])db.doc('photos/'+p).delete();
+  db.doc('memories/'+m.id).delete();toast('حُذفت الذكرى');
+};
+
+/* memory viewer */
+const phCache={};
+async function photo(id){if(phCache[id])return phCache[id];const s=await db.doc('photos/'+id).get();const d=s.exists?s.data().data:'';if(d)phCache[id]=d;return d}
+function viewMem(m){
+  const th=m.thumbs||[],ph=m.photos||[];
+  $('#mvBody').innerHTML=`${ph.length?`<div class="gal" id="gal" dir="ltr">${ph.map((p,i)=>`<img data-ph="${esc(p)}" src="${esc(th[i]||'')}" alt="">`).join('')}</div>${ph.length>1?`<div class="galnav" id="gnav" dir="ltr">${ph.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`:''}
+  <div class="sh">${m.special?'<span class="badge">يوم مميز</span>':''}<h3>${esc(m.title)}</h3>
+  <p class="sub" style="margin:2px 0 0">${fDay(m.at)}${new Date(m.at).getFullYear()===new Date().getFullYear()?'':' '+N(new Date(m.at).getFullYear())}، الساعة ${fTime(m.at)}${ageAt(m.at)?'، '+ageAt(m.at):''}</p>
+  ${m.note?`<p class="mn">${esc(m.note)}</p>`:''}<p class="sub" style="margin-top:10px">أضافها ${esc(m.by||'—')}</p>
+  <div class="acts2"><button class="btn" type="button" id="mvEdit">تعديل</button><button class="btn ghost" type="button" data-close>إغلاق</button></div></div>`;
+  $('#memView').showModal();
+  $('#mvEdit').onclick=()=>{$('#memView').close();openMem(m)};
+  const g=$('#gal');
+  if(g){
+    g.addEventListener('scroll',()=>{const i=Math.round(Math.abs(g.scrollLeft)/g.clientWidth);document.querySelectorAll('#gnav i').forEach((d,j)=>d.classList.toggle('on',i===j))},{passive:true});
+    g.querySelectorAll('img').forEach(async im=>{try{const d=await photo(im.dataset.ph);if(d)im.src=d}catch{}});
+  }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mem]');if(!b)return;const m=mems.find(x=>x.id===b.dataset.mem);if(m)viewMem(m)});
+
+/* notifications UI */
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function drawNtf(){
+  const el=$('#ntfBody');const id=ls.get('nasser-push');
+  if(isIOS&&!standalone){el.innerHTML=`<ol><li>اضغطوا زر المشاركة في Safari (المربع والسهم).</li><li>اختاروا «إضافة إلى الشاشة الرئيسية».</li><li>افتحوا الموقع من أيقونة «ناصر» على الشاشة الرئيسية، ثم عودوا إلى هنا.</li></ol><p>تتطلب Apple ذلك لتصل الإشعارات إلى الآيفون.</p>`;return}
+  const ok=window.nasserPush&&await window.nasserPush.supported().catch(()=>false);
+  if(!ok){el.innerHTML='<p>هذا الجهاز أو المتصفح لا يدعم الإشعارات، أو لم تُضبط الإشعارات في الموقع بعد.</p>';return}
+  if(id&&typeof Notification!=='undefined'&&Notification.permission==='granted'){el.innerHTML=`<p><b>الإشعارات مفعّلة على هذا الجهاز.</b></p><div class="acts2" style="margin-top:0"><button class="btn soft" type="button" id="ntfTest">إشعار تجريبي</button><button class="btn ghost" type="button" id="ntfOff">إيقاف</button></div>`;return}
+  el.innerHTML=`<button class="btn" type="button" id="ntfOn" style="width:100%">تفعيل الإشعارات على هذا الجهاز</button>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='ntfOn'){
+    if(!me){askWho(()=>{});return}
+    b.disabled=true;b.textContent='جارٍ التفعيل…';
+    try{const id=await window.nasserPush.enable(me);ls.set('nasser-push',id);toast('فُعّلت الإشعارات على هذا الجهاز')}
+    catch(x){toast(x&&x.message==='denied'?'رُفض إذن الإشعارات. فعّلوه من إعدادات الجهاز ثم حاولوا مجددًا':'تعذّر تفعيل الإشعارات')}
+    drawNtf();
+  }
+  if(b.id==='ntfOff'){await window.nasserPush.disable(ls.get('nasser-push'));try{localStorage.removeItem('nasser-push')}catch{}toast('أُوقفت الإشعارات على هذا الجهاز');drawNtf()}
+  if(b.id==='ntfTest'){try{const r=await navigator.serviceWorker.getRegistration('firebase-messaging-sw.js')||await navigator.serviceWorker.ready;await r.showNotification('الشيخ ناصر',{body:'هكذا سيصلكم إشعار اقتراب الرضعة.',icon:'icon-192.png',lang:'ar',dir:'rtl'})}catch{toast('تعذّر عرض الإشعار التجريبي')}}
+});
+addEventListener('pushmsg',e=>toast((e.detail.title||'')+(e.detail.body?': '+e.detail.body:'')));
+$('#setBtn').addEventListener('click',drawNtf);
+
 /* toast */
 let tt=null,undoFn=null;
 function toast(msg,undo){$('#toastTx').textContent=msg;undoFn=undo||null;$('#toastBtn').hidden=!undo;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('#toast').hidden=true},undo?7000:3000)}
@@ -543,6 +776,7 @@ $('#toastBtn').onclick=()=>{if(undoFn)undoFn();$('#toast').hidden=true};
 function banner(t){const b=$('#banner');b.textContent=t;b.hidden=!t}
 
 render();
+if(location.hash==='#memories')showTab('mem');
 
 /* data */
 $('#sOut').onclick=()=>{if(window.nasserSignOut)window.nasserSignOut()};
@@ -553,6 +787,7 @@ addEventListener('dberr',()=>toast('تعذّر حفظ آخر تغيير، تحق
   if(!db){clearTimeout(slow);ready=true;banner('تعذّر الاتصال بقاعدة البيانات. أعيدوا فتح الصفحة.');render();return}
   db.collection('entries').onSnapshot(s=>{clearTimeout(slow);banner('');entries=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}}).filter(e=>isFinite(e.at));ready=true;render();if(!me)askWho()},e=>{clearTimeout(slow);const c=(e&&e.code)||'';banner(c==='permission-denied'?'قاعدة البيانات رفضت القراءة (permission-denied). معرّف هذا الحساب: '+(window.nasserUid||'—'):'تعذّر قراءة البيانات ('+(c||'خطأ غير معروف')+'). أعيدوا فتح الصفحة.')});
   db.doc('state/timer').onSnapshot(s=>{timer=s.exists?s.data():null;renderHero()},()=>{});
+  if(location.hash==='#memories')memSub();
   db.doc('state/settings').onSnapshot(s=>{if(s.exists)settings={interval:3,names:[],...s.data()};render()},()=>{});
 })();
 }

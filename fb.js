@@ -1,7 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig, familyEmail } from "./config.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getMessaging, getToken, deleteToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+import { firebaseConfig, familyEmail, vapidKey } from "./config.js";
 
 const $ = s => document.querySelector(s);
 const gate = $("#gate"), msg = $("#gateMsg"), fields = $("#gateFields"), err = $("#gateErr");
@@ -26,9 +27,42 @@ if (!firebaseConfig.apiKey) {
     doc: p => ({
       set: v => { setDoc(doc(fs, p), v).catch(fail); return Promise.resolve(); },
       delete: () => { deleteDoc(doc(fs, p)).catch(fail); return Promise.resolve(); },
+      get: () => getDoc(doc(fs, p)).then(wrapDoc),
       onSnapshot: (cb, eb) => onSnapshot(doc(fs, p), s => cb(wrapDoc(s)), eb)
     })
   };
+  /* push notifications */
+  const hash = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].slice(0, 16).map(b => b.toString(16).padStart(2, "0")).join("");
+  let messaging = null;
+  const getMsg = async () => {
+    if (messaging) return messaging;
+    if (!vapidKey || !("serviceWorker" in navigator) || !(await isSupported().catch(() => false))) return null;
+    messaging = getMessaging(app);
+    onMessage(messaging, m => dispatchEvent(new CustomEvent("pushmsg", { detail: m.notification || {} })));
+    return messaging;
+  };
+  window.nasserPush = {
+    supported: async () => !!(await getMsg()),
+    enable: async name => {
+      const m = await getMsg();
+      if (!m) throw new Error("unsupported");
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") throw new Error("denied");
+      const reg = await navigator.serviceWorker.register("firebase-messaging-sw.js");
+      await navigator.serviceWorker.ready;
+      const token = await getToken(m, { vapidKey, serviceWorkerRegistration: reg });
+      const id = await hash(token);
+      await setDoc(doc(fs, "devices/" + id), { token, name: name || "—", at: Date.now(), ua: navigator.userAgent.slice(0, 120) });
+      return id;
+    },
+    disable: async id => {
+      if (id) await deleteDoc(doc(fs, "devices/" + id)).catch(() => {});
+      const m = await getMsg();
+      if (m) await deleteToken(m).catch(() => {});
+    }
+  };
+  if ("serviceWorker" in navigator) getMsg().catch(() => {});
+
   window.nasserSignOut = () => signOut(auth).then(() => location.reload());
 
   let resolved = false;

@@ -18,4 +18,12 @@
 6. أضيفوا تطبيق ويب (Web app) وانسخوا قيم `firebaseConfig` إلى `config.js`.
 7. في Authentication › Settings › Authorized domains أضيفوا نطاق الموقع.
 
+## الإشعارات
+- `firebase-messaging-sw.js`: عامل الخدمة الذي يستقبل الإشعارات.
+- `.github/workflows/notify.yml`: يعمل كل خمس دقائق، ويرسل إشعارًا قبل موعد الرضعة المتوقع بعشرين دقيقة، وآخر إذا تأخرت.
+- يحتاج سرًّا في GitHub باسم `FIREBASE_SERVICE_ACCOUNT` يحوي ملف حساب الخدمة من Firebase، ومفتاح `vapidKey` في `config.js`.
+
+## الذكريات
+تُضغط الصور في المتصفح وتُحفظ في Firestore: مصغّرات داخل وثيقة الذكرى في `memories`، والصورة الكاملة في `photos`.
+
 صُنع بحبّ من خالة نجد.

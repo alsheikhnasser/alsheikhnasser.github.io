@@ -1,0 +1,13 @@
+import { decide } from "./decide.mjs";
+import assert from "node:assert";
+const H=3600e3,M=60e3,last={id:"a",at:0};
+let r=decide({last,intervalH:3,state:null,now:2*H});assert.equal(r.send,null);
+r=decide({last,intervalH:3,state:null,now:3*H-19*M});assert.equal(r.send,"soon");
+r=decide({last,intervalH:3,state:r.state,now:3*H-10*M});assert.equal(r.send,null);
+r=decide({last,intervalH:3,state:r.state,now:3*H+16*M});assert.equal(r.send,"late");
+r=decide({last,intervalH:3,state:r.state,now:3*H+40*M});assert.equal(r.send,null);
+r=decide({last:{id:"b",at:3*H},intervalH:3,state:r.state,now:3*H+50*M});assert.equal(r.send,null);
+assert.equal(decide({last,intervalH:3,state:null,now:3*H+30*M}).send,"late");
+assert.equal(decide({last,intervalH:3,state:null,now:3*H,timerActive:true}).send,null);
+assert.equal(decide({last,intervalH:3,state:null,now:13*H}).send,null);
+console.log("decide tests passed");
