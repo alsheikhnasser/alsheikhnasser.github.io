@@ -1,22 +1,21 @@
-name: إشعار الرضعة
+name: إشعار تجريبي
 
+# الفحص الدوري يعمل الآن كل دقيقة في Cloudflare Workers (worker/). يبقى هذا للتشغيل اليدوي والإشعار التجريبي.
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       mode:
         description: "auto للفحص العادي، test لإرسال إشعار تجريبي"
         type: choice
         options: [auto, test]
-        default: auto
+        default: test
 
 concurrency:
   group: notify
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   notify:
@@ -38,13 +37,3 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           MODE: ${{ inputs.mode || 'auto' }}
         run: node notify.mjs
-      # يوقف GitHub الجدولة في المستودعات العامة بعد ٦٠ يومًا بلا نشاط؛ هذه الخطوة تحافظ على نشاطه.
-      - name: الحفاظ على تشغيل الجدولة
-        run: |
-          last=$(git log -1 --format=%ct)
-          if [ $(( $(date +%s) - last )) -gt $(( 45 * 86400 )) ]; then
-            date -u +%F > .github/keepalive
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add .github/keepalive && git commit -m "keepalive" && git push
-          fi
