@@ -43,7 +43,7 @@ if (!firebaseConfig.apiKey) {
   };
   window.nasserPush = {
     supported: async () => !!(await getMsg()),
-    enable: async name => {
+    enable: async (name, prefs) => {
       const m = await getMsg();
       if (!m) throw new Error("unsupported");
       const perm = await Notification.requestPermission();
@@ -52,9 +52,10 @@ if (!firebaseConfig.apiKey) {
       await navigator.serviceWorker.ready;
       const token = await getToken(m, { vapidKey, serviceWorkerRegistration: reg });
       const id = await hash(token);
-      await setDoc(doc(fs, "devices/" + id), { token, name: name || "—", at: Date.now(), ua: navigator.userAgent.slice(0, 120) });
+      await setDoc(doc(fs, "devices/" + id), { token, name: name || "—", at: Date.now(), ua: navigator.userAgent.slice(0, 120), feed: !!(prefs && prefs.feed), mem: !(prefs && prefs.mem === false) });
       return id;
     },
+    update: async (id, prefs) => { await setDoc(doc(fs, "devices/" + id), prefs, { merge: true }); },
     disable: async id => {
       if (id) await deleteDoc(doc(fs, "devices/" + id)).catch(() => {});
       const m = await getMsg();

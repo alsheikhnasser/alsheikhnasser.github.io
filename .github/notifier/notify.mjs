@@ -18,14 +18,16 @@ function dur(ms) {
   return [hs, ms_].filter(Boolean).join(" و") || "أقل من دقيقة";
 }
 
-async function send(title, body) {
-  const devs = (await db.collection("devices").get()).docs;
-  const tokens = devs.map(d => d.data().token).filter(Boolean);
+let devCache = null;
+async function send(title, body, filter = () => true, tag = "feed") {
+  devCache = devCache || (await db.collection("devices").get()).docs;
+  const devs = devCache.filter(d => d.data().token && filter(d));
+  const tokens = devs.map(d => d.data().token);
   if (!tokens.length) { console.log("لا توجد أجهزة مفعّلة."); return; }
   const res = await admin.messaging().sendEachForMulticast({
     tokens,
     webpush: {
-      notification: { title, body, icon: SITE + "icon-192.png", badge: SITE + "icon-192.png", lang: "ar", dir: "rtl", tag: "feed", renotify: true },
+      notification: { title, body, icon: SITE + "icon-192.png", badge: SITE + "icon-192.png", lang: "ar", dir: "rtl", tag, renotify: true },
       fcmOptions: { link: SITE }
     }
   });
@@ -38,6 +40,8 @@ async function send(title, body) {
 }
 
 const mode = process.env.MODE || "auto";
+const wantsFeed = d => d.data().feed === true;
+const wantsMem = d => d.data().mem !== false;
 if (mode === "test") {
   await send("الشيخ ناصر", "إشعار تجريبي: هكذا سيصلكم تنبيه اقتراب الرضعة.");
   process.exit(0);
@@ -50,18 +54,38 @@ const [entries, settings, timer, stateDoc] = await Promise.all([
   db.doc("state/timer").get(),
   db.doc("state/notify").get()
 ]);
+const prevState = stateDoc.exists ? stateDoc.data() : {};
 const last = entries.docs.map(d => ({ id: d.id, ...d.data() })).find(e => e.kind === "feed" && e.at <= now + 60e3);
 const r = decide({
   last, now,
   intervalH: settings.exists ? settings.data().interval : 3,
-  state: stateDoc.exists ? stateDoc.data() : null,
+  state: prevState.feed ? prevState : null,
   timerActive: timer.exists && timer.data().active
 });
 console.log("القرار:", r.send || "لا شيء");
 if (r.send === "soon") {
-  await send("اقترب موعد رضعة الشيخ ناصر", `الموعد المتوقع نحو الساعة ${t(r.due)}. آخر رضعة كانت الساعة ${t(last.at)} (${METH[last.method] || "رضعة"}).`);
+  await send("اقترب موعد رضعة الشيخ ناصر", `الموعد المتوقع نحو الساعة ${t(r.due)}. آخر رضعة كانت الساعة ${t(last.at)} (${METH[last.method] || "رضعة"}).`, wantsFeed);
 } else if (r.send === "late") {
-  await send("تأخرت رضعة الشيخ ناصر", `مضى على آخر رضعة ${dur(now - last.at)}، وكان موعدها المتوقع الساعة ${t(r.due)}. إن كان قد رضع فسجّلوا الرضعة في الموقع.`);
+  await send("تأخرت رضعة الشيخ ناصر", `مضى على آخر رضعة ${dur(now - last.at)}، وكان موعدها المتوقع الساعة ${t(r.due)}. إن كان قد رضع فسجّلوا الرضعة في الموقع.`, wantsFeed);
 }
-if (r.state && JSON.stringify(r.state) !== JSON.stringify(stateDoc.exists ? stateDoc.data() : null)) await db.doc("state/notify").set(r.state);
+/* new memories */
+let memAt = prevState.memAt;
+if (!memAt) {
+  memAt = now; // أول تشغيل: لا تُرسل الذكريات القديمة
+} else {
+  const fresh = (await db.collection("memories").where("created", ">", memAt).orderBy("created").get()).docs.map(d => d.data());
+  if (fresh.length) {
+    memAt = Math.max(memAt, ...fresh.map(m => m.created));
+    const skip = new Set(fresh.map(m => m.byPush).filter(Boolean));
+    const notMine = d => wantsMem(d) && !(fresh.length === 1 && skip.has(d.id));
+    if (fresh.length === 1) {
+      const m = fresh[0];
+      await send("ذكرى جديدة لنصوري", `«${m.title}»، من إضافة ${m.by || "أحد أفراد العائلة"}. افتحوا الموقع لمشاهدتها.`, notMine, "memory");
+    } else {
+      await send("ذكريات جديدة لنصوري", `أُضيفت ${nf.format(fresh.length)} ذكريات جديدة، منها «${fresh[fresh.length - 1].title}». افتحوا الموقع لمشاهدتها.`, notMine, "memory");
+    }
+  }
+}
+const nextState = { ...(r.state || {}), memAt };
+if (JSON.stringify(nextState) !== JSON.stringify(prevState)) await db.doc("state/notify").set(nextState);
 process.exit(0);
