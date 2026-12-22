@@ -1,5 +1,5 @@
 import admin from "firebase-admin";
-import { decide } from "./decide.mjs";
+import { decide } from "../../worker/decide.mjs";
 
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
 if (!raw) { console.log("FIREBASE_SERVICE_ACCOUNT غير مضبوط بعد؛ لا شيء يُرسل."); process.exit(0); }

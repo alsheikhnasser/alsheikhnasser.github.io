@@ -1,0 +1,129 @@
+// عامل Cloudflare: يعمل كل دقيقة، ويرسل تذكير الرضعة وإشعار الذكريات الجديدة.
+import { decide } from "./decide.mjs";
+
+const SITE = "https://alsheikhnasser.github.io/";
+const TZ = "Asia/Riyadh";
+const L = "ar-SA-u-nu-arab-ca-gregory";
+const METH = { breast: "رضاعة طبيعية", formula: "حليب صناعي", expressed: "حليب مشفوط" };
+const nf = new Intl.NumberFormat(L);
+const t = ms => new Date(ms).toLocaleTimeString(L, { hour: "numeric", minute: "2-digit", timeZone: TZ });
+function dur(ms) {
+  const m = Math.max(0, Math.round(ms / 60e3)), h = Math.floor(m / 60), r = m % 60;
+  const hs = h === 0 ? "" : h === 1 ? "ساعة" : h === 2 ? "ساعتان" : nf.format(h) + (h <= 10 ? " ساعات" : " ساعة");
+  const rs = r === 0 ? "" : r === 1 ? "دقيقة" : r === 2 ? "دقيقتان" : nf.format(r) + (r <= 10 ? " دقائق" : " دقيقة");
+  return [hs, rs].filter(Boolean).join(" و") || "أقل من دقيقة";
+}
+
+/* Google auth (service account JWT) */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64uStr = s => b64u(new TextEncoder().encode(s));
+async function googleToken(sa, fetchFn) {
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64uStr(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claim = b64uStr(JSON.stringify({
+    iss: sa.client_email, aud: sa.token_uri || "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
+    scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging"
+  }));
+  const pem = sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(pem), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(head + "." + claim));
+  const res = await fetchFn(sa.token_uri || "https://oauth2.googleapis.com/token", {
+    method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=" + head + "." + claim + "." + b64u(sig)
+  });
+  if (!res.ok) throw new Error("token " + res.status + " " + (await res.text()));
+  return (await res.json()).access_token;
+}
+
+/* Firestore REST value codec */
+export function dec(v) {
+  if (!v) return undefined;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return v.doubleValue;
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("timestampValue" in v) return Date.parse(v.timestampValue);
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(dec);
+  if ("mapValue" in v) return fields(v.mapValue.fields);
+  return undefined;
+}
+const fields = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, dec(v)]));
+function enc(x) {
+  if (typeof x === "boolean") return { booleanValue: x };
+  if (typeof x === "number") return Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x };
+  if (x === null || x === undefined) return { nullValue: null };
+  return { stringValue: String(x) };
+}
+
+export async function run(env, fetchFn = fetch, now = Date.now()) {
+  const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+  const pid = sa.project_id;
+  const token = await googleToken(sa, fetchFn);
+  const H = { authorization: "Bearer " + token, "content-type": "application/json" };
+  const base = `https://firestore.googleapis.com/v1/projects/${pid}/databases/(default)/documents`;
+  const getDoc = async p => { const r = await fetchFn(`${base}/${p}`, { headers: H }); if (r.status === 404) return null; if (!r.ok) throw new Error("get " + p + " " + r.status); return fields((await r.json()).fields); };
+  const query = async sq => { const r = await fetchFn(`${base}:runQuery`, { method: "POST", headers: H, body: JSON.stringify({ structuredQuery: sq }) }); if (!r.ok) throw new Error("query " + r.status + " " + (await r.text())); return (await r.json()).filter(x => x.document).map(x => ({ id: x.document.name.split("/").pop(), ...fields(x.document.fields) })); };
+
+  const [entries, settings, timer, prev] = await Promise.all([
+    query({ from: [{ collectionId: "entries" }], orderBy: [{ field: { fieldPath: "at" }, direction: "DESCENDING" }], limit: 100 }),
+    getDoc("state/settings"), getDoc("state/timer"), getDoc("state/notify")
+  ]);
+  const prevState = prev || {};
+  const last = entries.find(e => e.kind === "feed" && e.at <= now + 60e3);
+  const r = decide({ last, now, intervalH: settings ? settings.interval : 3, state: prevState.feed ? prevState : null, timerActive: !!(timer && timer.active) });
+
+  let devices = null;
+  const loadDevices = async () => devices || (devices = await query({ from: [{ collectionId: "devices" }], limit: 300 }));
+  const log = [];
+  async function send(title, body, filter, tag) {
+    const devs = (await loadDevices()).filter(d => d.token && filter(d));
+    let ok = 0;
+    for (const d of devs) {
+      const res = await fetchFn(`https://fcm.googleapis.com/v1/projects/${pid}/messages:send`, {
+        method: "POST", headers: H,
+        body: JSON.stringify({ message: { token: d.token, webpush: { notification: { title, body, icon: SITE + "icon-192.png", badge: SITE + "icon-192.png", lang: "ar", dir: "rtl", tag, renotify: true }, fcm_options: { link: SITE } } } })
+      });
+      if (res.ok) ok++;
+      else {
+        const txt = await res.text();
+        if (res.status === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(txt)) { await fetchFn(`${base}/devices/${d.id}`, { method: "DELETE", headers: H }); d.token = null; }
+      }
+    }
+    log.push(`${tag}: ${ok}/${devs.length}`);
+  }
+  const wantsFeed = d => d.feed === true;
+  const wantsMem = d => d.mem !== false;
+
+  if (r.send === "soon") await send("اقترب موعد رضعة الشيخ ناصر", `الموعد المتوقع نحو الساعة ${t(r.due)}. آخر رضعة كانت الساعة ${t(last.at)} (${METH[last.method] || "رضعة"}).`, wantsFeed, "feed");
+  else if (r.send === "late") await send("تأخرت رضعة الشيخ ناصر", `مضى على آخر رضعة ${dur(now - last.at)}، وكان موعدها المتوقع الساعة ${t(r.due)}. إن كان قد رضع فسجّلوا الرضعة في الموقع.`, wantsFeed, "feed");
+
+  let memAt = prevState.memAt;
+  if (!memAt) memAt = now;
+  else {
+    const fresh = await query({ from: [{ collectionId: "memories" }], where: { fieldFilter: { field: { fieldPath: "created" }, op: "GREATER_THAN", value: enc(memAt) } }, orderBy: [{ field: { fieldPath: "created" } }], limit: 20 });
+    if (fresh.length) {
+      memAt = Math.max(memAt, ...fresh.map(m => m.created));
+      const mine = new Set(fresh.map(m => m.byPush).filter(Boolean));
+      const filter = d => wantsMem(d) && !(fresh.length === 1 && mine.has(d.id));
+      if (fresh.length === 1) await send("ذكرى جديدة لنصوري", `«${fresh[0].title}»، من إضافة ${fresh[0].by || "أحد أفراد العائلة"}. افتحوا الموقع لمشاهدتها.`, filter, "memory");
+      else await send("ذكريات جديدة لنصوري", `أُضيفت ${nf.format(fresh.length)} ذكريات جديدة، منها «${fresh[fresh.length - 1].title}». افتحوا الموقع لمشاهدتها.`, filter, "memory");
+    }
+  }
+  const next = { ...(r.state || {}), memAt };
+  if (JSON.stringify(next) !== JSON.stringify(prevState)) {
+    const body = { fields: Object.fromEntries(Object.entries(next).map(([k, v]) => [k, enc(v)])) };
+    const w = await fetchFn(`${base}/state/notify`, { method: "PATCH", headers: H, body: JSON.stringify(body) });
+    if (!w.ok) throw new Error("write state " + w.status);
+  }
+  return { decision: r.send || "none", log };
+}
+
+export default {
+  async scheduled(event, env, ctx) {
+    if (!env.FIREBASE_SERVICE_ACCOUNT) { console.log("FIREBASE_SERVICE_ACCOUNT missing"); return; }
+    ctx.waitUntil(run(env).then(r => console.log(JSON.stringify(r))).catch(e => console.log("error", e.message)));
+  },
+  async fetch() { return new Response("ok"); }
+};

@@ -1,4 +1,4 @@
-import { decide } from "./decide.mjs";
+import { decide } from "../../worker/decide.mjs";
 import assert from "node:assert";
 const H=3600e3,M=60e3,last={id:"a",at:0};
 let r=decide({last,intervalH:3,state:null,now:2*H});assert.equal(r.send,null);

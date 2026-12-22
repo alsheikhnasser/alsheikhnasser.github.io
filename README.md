@@ -19,9 +19,10 @@
 7. في Authentication › Settings › Authorized domains أضيفوا نطاق الموقع.
 
 ## الإشعارات
-- `firebase-messaging-sw.js`: عامل الخدمة الذي يستقبل الإشعارات.
-- `.github/workflows/notify.yml`: يعمل كل خمس دقائق، ويرسل إشعارًا قبل موعد الرضعة المتوقع بعشرين دقيقة، وآخر إذا تأخرت.
-- يحتاج سرًّا في GitHub باسم `FIREBASE_SERVICE_ACCOUNT` يحوي ملف حساب الخدمة من Firebase، ومفتاح `vapidKey` في `config.js`.
+- `firebase-messaging-sw.js`: عامل الخدمة الذي يستقبل الإشعارات في الجوال.
+- `worker/`: عامل Cloudflare يعمل كل دقيقة، ويرسل تذكير الرضعة (قبل الموعد المتوقع بعشرين دقيقة، وآخر إذا تأخرت) وإشعار الذكريات الجديدة. يُنشر تلقائيًا عبر `.github/workflows/deploy-worker.yml`.
+- `.github/workflows/notify.yml`: تشغيل يدوي لإرسال إشعار تجريبي.
+- أسرار GitHub المطلوبة: `FIREBASE_SERVICE_ACCOUNT` و`CLOUDFLARE_API_TOKEN` و`CLOUDFLARE_ACCOUNT_ID`.
 
 ## الذكريات
 تُضغط الصور في المتصفح وتُحفظ في Firestore: مصغّرات داخل وثيقة الذكرى في `memories`، والصورة الكاملة في `photos`.
