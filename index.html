@@ -340,7 +340,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 <dialog id="promo"><div class="ph"><svg class="lat" aria-hidden="true"><rect width="100%" height="100%" fill="url(#lp)"/></svg><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg></span></div>
   <div class="sh"><span class="badge">ميزة جديدة</span>
   <h3>ذكريات نصوري</h3>
-  <p>أضيف ذكرى جميلة عشتوها مع نصوري لتبقى محفوظة لنا ونرجع لها إذا كبر.</p>
+  <p>أضيفوا ذكرى جميلة عشتوها مع نصوري لتبقى محفوظة لنا ونرجع لها إذا كبر.</p>
   <div class="acts2"><button class="btn" type="button" id="promoGo">أضيفوا ذكرى الآن</button><button class="btn ghost" type="button" id="promoLater">لاحقًا</button></div></div>
 </dialog>
 
@@ -761,9 +761,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mem]');if(
 /* one-time announcement */
 let promoDone=false;
 function maybePromo(){
-  if(promoDone||!me||ls.get('nasser-promo-memories'))return;
+  if(promoDone||!me||ls.get('nasser-promo-memories-2'))return;
   if(document.querySelector('dialog[open]'))return;
-  promoDone=true;ls.set('nasser-promo-memories','1');
+  promoDone=true;ls.set('nasser-promo-memories-2','1');
   $('#promo').showModal();
 }
 $('#promoGo').onclick=()=>{$('#promo').close();location.hash='memories';showTab('mem');openMem()};
