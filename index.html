@@ -210,7 +210,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .gbig.money{background:#dce9f5}
 .gbig>svg{width:96px;height:96px}
 .gbig.money>svg{width:200px;height:auto}
-.gfil{display:flex;gap:8px;margin-top:14px}
+.gfil{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.gto{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 10px;margin-bottom:4px;background:var(--bluebg);color:var(--blued)}
+.gto.mom{background:var(--winebg);color:var(--wine)}
 #gvFav[aria-pressed=true] svg{fill:#c9962b;color:#c9962b}
 .gview{display:block;width:100%;max-height:62vh;object-fit:contain;background:#000;border-radius:20px 20px 0 0}
 #memView .mn{white-space:pre-line;margin:10px 0 0}
@@ -326,7 +328,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
     <button class="btn" type="button" id="addGift">إضافة هدية</button>
   </div>
   <div class="gfil seg">
-    <label class="pill"><input type="radio" name="gfl" value="all" checked><span>كل الهدايا</span></label>
+    <label class="pill"><input type="radio" name="gfl" value="all" checked><span>الكل</span></label>
+    <label class="pill"><input type="radio" name="gfl" value="nasser"><span>لناصر</span></label>
+    <label class="pill"><input type="radio" name="gfl" value="mom"><span>لأم ناصر</span></label>
     <label class="pill"><input type="radio" name="gfl" value="fav"><span>المفضلة</span></label>
   </div>
   <p class="gsum" id="giftSum"></p>
@@ -396,6 +400,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 <dialog id="giftSheet"><form class="sh" id="gfm" novalidate>
   <h3 id="gfTitle">إضافة هدية</h3>
   <div class="fld"><label for="gGiver">اسم المُهدي</label><input class="in" id="gGiver" maxlength="60" list="gGivers" placeholder="مثلًا: خالة نجد" autocomplete="off"><datalist id="gGivers"></datalist></div>
+  <div class="fld"><span class="lb">لمن الهدية؟</span><div class="seg" id="gFor">
+    <label class="pill"><input type="radio" name="gto" value="nasser" checked><span>ناصر</span></label>
+    <label class="pill"><input type="radio" name="gto" value="mom"><span>أم ناصر</span></label></div></div>
   <div class="fld"><span class="lb">نوع الهدية</span><div class="seg" id="gKind">
     <label class="pill"><input type="radio" name="gk" value="item" checked><span>هدية</span></label>
     <label class="pill"><input type="radio" name="gk" value="money"><span>مبلغ مالي</span></label></div></div>
@@ -886,6 +893,7 @@ addEventListener('pushmsg',e=>toast((e.detail.title||'')+(e.detail.body?': '+e.d
 let gifts=[],giftReady=false,giftSubbed=false,gEdit=null,gPh=null,gFilter='all';
 const MONEY_SVG='<svg viewBox="0 0 64 40" width="64" height="40"><rect x="2" y="4" width="60" height="32" rx="5" fill="#f2e9de" stroke="#5b3121" stroke-width="2.5"/><rect x="7" y="9" width="50" height="22" rx="3" fill="none" stroke="#8fb9df" stroke-width="1.5"/><ellipse cx="32" cy="20" rx="12" ry="8.5" fill="#7b1e2a"/><text x="32" y="22.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="#f2e9de" font-family="IBM Plex Sans Arabic,sans-serif" direction="rtl">ريال</text><circle cx="14" cy="20" r="2.2" fill="#5b3121"/><circle cx="50" cy="20" r="2.2" fill="#5b3121"/></svg>';
 const STAR_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+const toBadge=g=>g.to==='mom'?'<span class="gto mom">لأم ناصر</span>':'<span class="gto">لناصر</span>';
 const isFav=g=>!!me&&(g.favBy||[]).includes(me);
 const gTitle=g=>g.kind==='money'?(g.amount?N(g.amount)+' ريال':'مبلغ مالي'):g.gift;
 const gIcon=g=>g.thumb?`<img src="${esc(g.thumb)}" alt="">`:g.kind==='money'?MONEY_SVG:GIFT_SVG;
@@ -902,9 +910,10 @@ function renderGifts(){
   const givers=[...new Set(all.map(g=>(g.giver||'').trim()).filter(Boolean))];
   $('#giftSum').textContent=all.length?`${giftCount(all.length)} من ${giverCount(givers.length)}`:'';
   $('#gGivers').innerHTML=givers.map(g=>`<option value="${esc(g)}">`).join('');
-  const list=gFilter==='fav'?all.filter(isFav):all;
+  const list=gFilter==='fav'?all.filter(isFav):gFilter==='mom'?all.filter(g=>g.to==='mom'):gFilter==='nasser'?all.filter(g=>g.to!=='mom'):all;
+  if(!list.length&&(gFilter==='mom'||gFilter==='nasser')&&all.length){el.innerHTML=`<div class="list" style="margin-top:16px"><div class="empty"><b>لا توجد هدايا ${gFilter==='mom'?'لأم ناصر':'لناصر'} بعد</b>اختاروا «لمن الهدية؟» عند إضافة هدية.</div></div>`;return}
   if(!list.length){el.innerHTML=gFilter==='fav'&&all.length?'<div class="list" style="margin-top:16px"><div class="empty"><b>لا توجد هدايا مفضلة بعد</b>اضغطوا النجمة بجانب أي هدية لتظهر هنا.</div></div>':'<div class="list" style="margin-top:16px"><div class="empty"><b>لا توجد هدايا بعد</b>سجّلوا أول هدية وصلت لنصوري من زر «إضافة هدية».</div></div>';return}
-  el.innerHTML=list.map(g=>`<div class="gw"><button type="button" class="gift" data-gift="${esc(g.id)}"><span class="gi ${g.kind==='money'&&!g.thumb?'money':''}">${gIcon(g)}</span><span><h3>${esc(gTitle(g))}</h3><p class="gf">من ${esc(g.giver)}</p><p class="md">${fDate(g.at)}</p>${g.note?`<p class="mn">${esc(g.note)}</p>`:''}</span></button><button type="button" class="star" data-fav="${esc(g.id)}" aria-pressed="${isFav(g)}" aria-label="${isFav(g)?'إزالة من المفضلة':'إضافة إلى المفضلة'}">${STAR_SVG}</button></div>`).join('');
+  el.innerHTML=list.map(g=>`<div class="gw"><button type="button" class="gift" data-gift="${esc(g.id)}"><span class="gi ${g.kind==='money'&&!g.thumb?'money':''}">${gIcon(g)}</span><span>${toBadge(g)}<h3>${esc(gTitle(g))}</h3><p class="gf">من ${esc(g.giver)}</p><p class="md">${fDate(g.at)}</p>${g.note?`<p class="mn">${esc(g.note)}</p>`:''}</span></button><button type="button" class="star" data-fav="${esc(g.id)}" aria-pressed="${isFav(g)}" aria-label="${isFav(g)?'إزالة من المفضلة':'إضافة إلى المفضلة'}">${STAR_SVG}</button></div>`).join('');
 }
 document.querySelectorAll('input[name=gfl]').forEach(r=>r.onchange=()=>{gFilter=r.value;renderGifts()});
 function toggleFav(id){
@@ -929,7 +938,7 @@ function openGift(g){
   gEdit=g||null;
   $('#gfTitle').textContent=g?'تعديل الهدية':'إضافة هدية';
   $('#gGiver').value=g?g.giver:'';$('#gName').value=g&&g.kind!=='money'?g.gift:'';$('#gAmt').value=g&&g.amount?g.amount:'';
-  document.querySelector(`input[name=gk][value=${g&&g.kind==='money'?'money':'item'}]`).checked=true;syncKind();$('#gNote').value=g?g.note||'':'';
+  document.querySelector(`input[name=gk][value=${g&&g.kind==='money'?'money':'item'}]`).checked=true;document.querySelector(`input[name=gto][value=${g&&g.to==='mom'?'mom':'nasser'}]`).checked=true;syncKind();$('#gNote').value=g?g.note||'':'';
   $('#gAt').value=dIn(g?g.at:Date.now());$('#gErr').textContent='';$('#gFile').value='';
   gPh=g&&g.photo?{id:g.photo,thumb:g.thumb||''}:null;drawGPv();
   $('#gDel').hidden=!g;$('#gDel').textContent='حذف';delete $('#gDel').dataset.sure;
@@ -964,7 +973,7 @@ $('#gfm').addEventListener('submit',async e=>{
     }
   }catch{$('#gErr').textContent='تعذّر حفظ الصورة، حاولوا مرة أخرى.';$('#gSave').disabled=false;$('#gSave').textContent='حفظ الهدية';return}
   if(gEdit&&gEdit.photo&&gEdit.photo!==photo)db.doc('photos/'+gEdit.photo).delete();
-  const o={id,kind,giver,gift,amount,favBy:gEdit?gEdit.favBy||[]:[],at,note:$('#gNote').value.trim(),photo,thumb,by:gEdit?gEdit.by||me:me,created:gEdit?gEdit.created||Date.now():Date.now()};
+  const o={id,kind,to:document.querySelector('input[name=gto]:checked').value,giver,gift,amount,favBy:gEdit?gEdit.favBy||[]:[],at,note:$('#gNote').value.trim(),photo,thumb,by:gEdit?gEdit.by||me:me,created:gEdit?gEdit.created||Date.now():Date.now()};
   if(gEdit)o.editedBy=me;
   await db.doc('gifts/'+id).set(o);
   $('#giftSheet').close();toast(gEdit?'حُفظ التعديل':'أُضيفت الهدية');
@@ -977,7 +986,7 @@ $('#gDel').onclick=()=>{
 };
 function viewGift(g){
   $('#gvBody').innerHTML=`${g.photo?`<img class="gview" id="gvImg" src="${esc(g.thumb||'')}" alt="">`:`<div class="gbig ${g.kind==='money'?'money':''}">${g.kind==='money'?MONEY_SVG:GIFT_SVG}</div>`}
-  <div class="sh"><h3>${esc(gTitle(g))}</h3><p class="gf" style="margin:2px 0 0;font-weight:700;color:var(--wine)">من ${esc(g.giver)}</p>
+  <div class="sh">${toBadge(g)}<h3>${esc(gTitle(g))}</h3><p class="gf" style="margin:2px 0 0;font-weight:700;color:var(--wine)">من ${esc(g.giver)}</p>
   <p class="sub" style="margin:2px 0 0">${fDay(g.at)}${new Date(g.at).getFullYear()===new Date().getFullYear()?'':' '+N(new Date(g.at).getFullYear())}${ageAt(g.at)?'، '+ageAt(g.at):''}</p>
   ${g.note?`<p class="mn" style="white-space:pre-line;margin:10px 0 0">${esc(g.note)}</p>`:''}<p class="sub" style="margin-top:10px">سجّلها ${esc(g.by||'—')}</p>
   <button class="btn soft" type="button" id="gvFav" aria-pressed="${isFav(g)}" style="width:100%;margin-top:12px">${STAR_SVG.replace('<svg','<svg style="width:20px;height:20px;vertical-align:-4px"')}<span>${isFav(g)?' في المفضلة':' إضافة إلى المفضلة'}</span></button>
