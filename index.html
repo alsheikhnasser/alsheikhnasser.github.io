@@ -56,6 +56,13 @@ header svg.lat{position:absolute;inset:0;width:100%;height:100%}
 .hero.late .next{color:var(--late)}
 .hero.run{background:var(--bluebg);border-color:transparent}
 .hero.run .big{color:var(--blued)}
+.hero.pause{background:var(--sand)}.hero.pause .big{color:var(--mute)}
+.tacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.tacts .btn{min-height:52px;padding:0 6px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
+.tacts .btn svg{width:18px;height:18px;flex:none}
+.tacts .tpz{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tres{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:38px;padding:0 16px;border-radius:99px;border:0;background:var(--wine);color:#fff7ef;font-weight:700;font-size:15px}
+.tres svg{width:16px;height:16px}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
 .btn{min-height:48px;padding:0 20px;border-radius:16px;border:0;background:var(--btn);color:var(--btnink);font-weight:700;font-size:16px}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
@@ -478,11 +485,13 @@ function renderHero(){
   if(!ready){return}
   const now=Date.now();
   if(timer&&timer.active){
-    h.className='hero run';
-    h.innerHTML=`<p class="lbl">رضاعة طبيعية جارية</p><div class="big" id="tclock" dir="ltr">${clock(now-timer.start)}</div>
-    <p class="meta">بدأت الساعة ${fTime(timer.start)}، ${esc(timer.by)}</p>
+    const pz=!!timer.paused,brk=breakMs(timer,now);
+    h.className='hero run'+(pz?' pause':'');
+    h.innerHTML=`<p class="lbl">${pz?'الرضعة متوقفة مؤقتًا':'رضاعة طبيعية جارية'}</p><div class="big" id="tclock" dir="ltr">${clock(tElapsed(timer,now))}</div>
+    ${pz?`<button type="button" class="tres" id="tResume"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>استئناف</button>`:''}
+    <p class="meta">بدأت الساعة ${fTime(timer.start)}، ${esc(timer.by)}${brk>=6e4?`، استراحة ${N(Math.round(brk/6e4))} دقيقة`:''}</p>
     <div class="seg" style="justify-content:center;margin-top:12px">${Object.entries(SIDE).map(([k,v])=>`<button type="button" class="btn ${timer.side===k?'':'ghost'}" data-tside="${k}" style="min-height:44px">${v}</button>`).join('')}</div>
-    <div class="row"><button type="button" class="btn" id="tStop">إنهاء الرضعة وحفظها</button><button type="button" class="btn ghost" id="tCancel">إلغاء المؤقت</button></div>`;
+    <div class="tacts"><button type="button" class="btn" id="tStop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>حفظ</button>${pz?'':`<button type="button" class="btn tpz" id="tPause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>إيقاف</button>`}<button type="button" class="btn ghost" id="tCancel" ${pz?'style="grid-column:span 2"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>إلغاء</button></div>`;
     return;
   }
   const l=lastFeed();
@@ -624,6 +633,8 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');i
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
 
 /* timer */
+const breakMs=(t,now)=>(t.held||0)+(t.paused&&t.pausedAt?now-t.pausedAt:0);
+const tElapsed=(t,now)=>Math.max(0,(t.paused&&t.pausedAt?t.pausedAt:now)-t.start-(t.held||0));
 async function startTimer(side){
   if(!db){toast('لا يمكن تشغيل المؤقت: قاعدة البيانات غير متصلة');return}
   if(timer&&timer.active){toast('هناك مؤقت يعمل بالفعل');return}
@@ -635,8 +646,10 @@ document.addEventListener('click',async e=>{
   if(b.dataset.edit){const en=entries.find(x=>x.id===b.dataset.edit);if(en)openForm(en.kind,en)}
   if(b.id==='tStart'){if(!me){askWho(()=>startTimer(''));return}startTimer('')}
   if(b.dataset.tside&&timer){try{await db.doc('state/timer').set({...timer,side:b.dataset.tside})}catch{}}
+  if(b.id==='tPause'&&timer&&!timer.paused){try{await db.doc('state/timer').set({...timer,paused:true,pausedAt:Date.now()})}catch{toast('تعذّر الإيقاف المؤقت')}}
+  if(b.id==='tResume'&&timer&&timer.paused){const n=Date.now();try{await db.doc('state/timer').set({...timer,paused:false,pausedAt:null,held:(timer.held||0)+(n-(timer.pausedAt||n))})}catch{toast('تعذّر الاستئناف')}}
   if(b.id==='tStop'&&timer){
-    const t=timer,mins=Math.max(1,Math.round((Date.now()-t.start)/6e4));
+    const t=timer,mins=Math.max(1,Math.round(tElapsed(t,Date.now())/6e4));
     const o={id:id(),kind:'feed',method:'breast',side:t.side||'',mins,at:t.start,by:t.by||me||'—',note:'',created:Date.now()};
     if(await put(o)){try{await db.doc('state/timer').set({active:false})}catch{}toast('حُفظت الرضعة: '+N(mins)+' دقيقة')}
   }
@@ -645,8 +658,8 @@ document.addEventListener('click',async e=>{
     const t=timer;try{await db.doc('state/timer').set({active:false});toast('أُلغي المؤقت',()=>db.doc('state/timer').set(t))}catch{}
   }
 });
-setInterval(()=>{const c=$('#tclock');if(c&&timer&&timer.active)c.textContent=clock(Date.now()-timer.start)},1000);
-setInterval(()=>{if(!$('#tclock'))renderHero();const t=dayStart(Date.now());if($('#age'))$('#age').textContent=ageText()},30000);
+setInterval(()=>{const c=$('#tclock');if(c&&timer&&timer.active&&!timer.paused)c.textContent=clock(tElapsed(timer,Date.now()))},1000);
+setInterval(()=>{if(!$('#tclock')||(timer&&timer.paused&&!document.querySelector('#tCancel[data-sure]')))renderHero();const t=dayStart(Date.now());if($('#age'))$('#age').textContent=ageText()},30000);
 
 /* day nav */
 $('#prevD').onclick=()=>{view=addDays(view,-1);render()};
