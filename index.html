@@ -148,8 +148,8 @@ textarea.in{min-height:72px;resize:vertical}
 .err{color:var(--late);font-weight:600;font-size:14px;margin:10px 0 0;min-height:1em}
 [hidden]{display:none!important}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-.tabs{position:fixed;inset:auto 0 0 0;z-index:8;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
-.tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:16px;background:none;font-weight:700;font-size:16px;color:var(--mute)}
+.tabs{position:fixed;inset:auto 0 0 0;z-index:8;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 4px;border:0;border-radius:16px;background:none;font-weight:700;font-size:16px;color:var(--mute)}
 .tabs button svg{width:22px;height:22px}
 .tabs button[aria-current=page]{background:var(--winebg);color:var(--wine)}
 .memtop{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px}
@@ -179,7 +179,20 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .gal img{flex:none;width:100%;max-height:62vh;object-fit:contain;scroll-snap-align:center;background:#000}
 .galnav{display:flex;justify-content:center;gap:6px;padding:8px 0 0}
 .galnav i{width:8px;height:8px;border-radius:50%;background:var(--sand)}.galnav i.on{background:var(--wine)}
-#memView .sh{padding-top:14px}
+#memView .sh,#giftView .sh{padding-top:14px}
+.gsum{margin-top:14px;color:var(--mute);font-weight:600}
+.gift{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:10px;margin-bottom:12px}
+.gift .gi{width:88px;height:88px;border-radius:16px;overflow:hidden;background:var(--winebg);color:var(--wine);display:grid;place-items:center}
+.gift .gi img{width:100%;height:100%;object-fit:cover;display:block}
+.gift .gi svg{width:36px;height:36px}
+.gift h3{margin:0;font-size:18px;line-height:1.35}
+.gift .gf{margin:2px 0 0;font-weight:700;color:var(--wine);font-size:15px}
+.gift .md{color:var(--mute);font-size:13px;margin:2px 0 0}
+.gift .mn{margin:4px 0 0;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.gph{position:relative;margin-top:10px;border-radius:16px;overflow:hidden;background:var(--sand);max-width:220px}
+.gph img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.gph button{position:absolute;top:6px;inset-inline-start:6px;width:32px;height:32px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;line-height:1}
+.gview{display:block;width:100%;max-height:62vh;object-fit:contain;background:#000;border-radius:20px 20px 0 0}
 #memView .mn{white-space:pre-line;margin:10px 0 0}
 .toggle{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:16px;background:var(--sand);font-weight:600;cursor:pointer}
 .toggle input{width:22px;height:22px;accent-color:var(--wine)}
@@ -287,6 +300,15 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   <div id="memList"><div class="list"><div class="empty">جارٍ التحميل…</div></div></div>
 </main>
 
+<main class="wrap" id="vGift" hidden>
+  <div class="memtop">
+    <div><h2>هدايا ناصر</h2><p>ما وصل لنصوري من هدايا، ومن أهداها.</p></div>
+    <button class="btn" type="button" id="addGift">إضافة هدية</button>
+  </div>
+  <p class="gsum" id="giftSum"></p>
+  <div id="giftList"><div class="list"><div class="empty">جارٍ التحميل…</div></div></div>
+</main>
+
 <footer>
   <svg class="lat" aria-hidden="true"><rect width="100%" height="100%" fill="url(#lp)"/></svg>
   <p>صُنع بحبّ من <b>خالة نجد</b></p>
@@ -321,6 +343,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 <nav class="tabs" aria-label="الأقسام">
   <button type="button" data-tab="track" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4v3h-4z"/><path d="M9 5h6l1 4v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9z"/></svg>المتابعة</button>
   <button type="button" data-tab="mem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>الذكريات</button>
+  <button type="button" data-tab="gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13"/><path d="M12 8C10 4 6 4 6.5 6.5S12 8 12 8zM12 8c2-4 6-4 5.5-1.5S12 8 12 8z"/></svg>الهدايا</button>
 </nav>
 
 <dialog id="memSheet"><form class="sh" id="mf" novalidate>
@@ -345,6 +368,21 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 </dialog>
 
 <dialog id="memView"><div id="mvBody"></div></dialog>
+
+<dialog id="giftSheet"><form class="sh" id="gfm" novalidate>
+  <h3 id="gfTitle">إضافة هدية</h3>
+  <div class="fld"><label for="gGiver">اسم المُهدي</label><input class="in" id="gGiver" maxlength="60" list="gGivers" placeholder="مثلًا: خالة نجد" autocomplete="off"><datalist id="gGivers"></datalist></div>
+  <div class="fld"><label for="gName">الهدية</label><input class="in" id="gName" maxlength="80" placeholder="مثلًا: طقم ملابس"></div>
+  <div class="fld"><label for="gAt">تاريخ وصولها</label><input class="in" type="date" id="gAt"></div>
+  <div class="fld"><span class="lb">صورة الهدية <span class="opt">(اختياري)</span></span>
+    <label class="addph" id="gAdd"><input type="file" id="gFile" accept="image/*">إضافة صورة</label>
+    <div id="gPv"></div></div>
+  <div class="fld"><label for="gNote">ملاحظة <span class="opt">(اختياري)</span></label><textarea class="in" id="gNote" maxlength="1000" placeholder="مثلًا: مقاس ٣–٦ أشهر"></textarea></div>
+  <p class="err" id="gErr"></p>
+  <div class="acts2"><button class="btn" type="submit" id="gSave">حفظ الهدية</button><button class="btn ghost del" type="button" id="gDel" hidden>حذف</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>
+</form></dialog>
+
+<dialog id="giftView"><div id="gvBody"></div></dialog>
 
 <div id="toast" hidden><span id="toastTx"></span><button type="button" id="toastBtn">تراجع</button></div>
 
@@ -630,14 +668,16 @@ $('#themeBtn').onclick=()=>{theme={auto:'dark',dark:'light',light:'auto'}[theme]
 applyTheme();
 
 /* tabs */
+const HASH={mem:'memories',gift:'gifts'};
+const tabOf=h=>h==='#memories'?'mem':h==='#gifts'?'gift':'track';
 function showTab(t){
-  const mem=t==='mem';$('#vTrack').hidden=mem;$('#vMem').hidden=!mem;
+  const mem=t==='mem';$('#vTrack').hidden=t!=='track';$('#vMem').hidden=!mem;$('#vGift').hidden=t!=='gift';
   for(const b of document.querySelectorAll('[data-tab]'))b.toggleAttribute('aria-current',b.dataset.tab===t),b.dataset.tab===t&&b.setAttribute('aria-current','page');
-  if(mem)memSub();
+  if(mem)memSub();if(t==='gift')giftSub();
   scrollTo(0,0);
 }
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==='mem')location.hash='memories';else history.replaceState(null,'',location.pathname);showTab(t)});
-addEventListener('hashchange',()=>showTab(location.hash==='#memories'?'mem':'track'));
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(HASH[t])location.hash=HASH[t];else history.replaceState(null,'',location.pathname);showTab(t)});
+addEventListener('hashchange',()=>showTab(tabOf(location.hash)));
 
 /* memories */
 let mems=[],memReady=false,memSubbed=false,mFilter='all';
@@ -802,6 +842,87 @@ document.addEventListener('click',async e=>{
   if(b.id==='ntfTest'){try{const r=await navigator.serviceWorker.getRegistration('firebase-messaging-sw.js')||await navigator.serviceWorker.ready;await r.showNotification('الشيخ ناصر',{body:'هكذا ستصلكم الإشعارات.',icon:'icon-192.png',lang:'ar',dir:'rtl'})}catch{toast('تعذّر عرض الإشعار التجريبي')}}
 });
 addEventListener('pushmsg',e=>toast((e.detail.title||'')+(e.detail.body?': '+e.detail.body:'')));
+/* gifts */
+let gifts=[],giftReady=false,giftSubbed=false,gEdit=null,gPh=null;
+const GIFT_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13"/><path d="M12 8C10 4 6 4 6.5 6.5S12 8 12 8zM12 8c2-4 6-4 5.5-1.5S12 8 12 8z"/></svg>';
+function giftSub(){
+  if(giftSubbed||!db)return;giftSubbed=true;
+  db.collection('gifts').onSnapshot(s=>{gifts=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}}).filter(g=>isFinite(g.at));giftReady=true;renderGifts()},()=>{$('#giftList').innerHTML='<div class="list"><div class="empty"><b>تعذّر تحميل الهدايا</b>أعيدوا فتح الصفحة.</div></div>'});
+}
+const giftCount=n=>n===1?'هدية واحدة':n===2?'هديتان':N(n)+(n<=10?' هدايا':' هدية');
+const giverCount=n=>n===1?'شخص واحد':n===2?'شخصين':N(n)+(n<=10?' أشخاص':' شخصًا');
+function renderGifts(){
+  const el=$('#giftList');if(!giftReady)return;
+  const list=[...gifts].sort((a,b)=>b.at-a.at||(b.created||0)-(a.created||0));
+  const givers=[...new Set(list.map(g=>(g.giver||'').trim()).filter(Boolean))];
+  $('#giftSum').textContent=list.length?`${giftCount(list.length)} من ${giverCount(givers.length)}`:'';
+  $('#gGivers').innerHTML=givers.map(g=>`<option value="${esc(g)}">`).join('');
+  if(!list.length){el.innerHTML='<div class="list" style="margin-top:16px"><div class="empty"><b>لا توجد هدايا بعد</b>سجّلوا أول هدية وصلت لنصوري من زر «إضافة هدية».</div></div>';return}
+  el.innerHTML=list.map(g=>`<button type="button" class="gift" data-gift="${esc(g.id)}"><span class="gi">${g.thumb?`<img src="${esc(g.thumb)}" alt="">`:GIFT_SVG}</span><span><h3>${esc(g.gift)}</h3><p class="gf">من ${esc(g.giver)}</p><p class="md">${fDate(g.at)}</p>${g.note?`<p class="mn">${esc(g.note)}</p>`:''}</span></button>`).join('');
+}
+const dIn=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dOut=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Date(+m[1],m[2]-1,+m[3],12).getTime():NaN};
+function drawGPv(){$('#gPv').innerHTML=gPh?`<div class="gph"><img src="${esc(gPh.thumb)}" alt=""><button type="button" id="gRm" aria-label="إزالة الصورة">×</button></div>`:'';$('#gAdd').hidden=!!gPh}
+$('#gPv').onclick=e=>{if(e.target.closest('#gRm')){gPh=null;drawGPv()}};
+function openGift(g){
+  if(!me){askWho(()=>openGift(g));return}
+  gEdit=g||null;
+  $('#gfTitle').textContent=g?'تعديل الهدية':'إضافة هدية';
+  $('#gGiver').value=g?g.giver:'';$('#gName').value=g?g.gift:'';$('#gNote').value=g?g.note||'':'';
+  $('#gAt').value=dIn(g?g.at:Date.now());$('#gErr').textContent='';$('#gFile').value='';
+  gPh=g&&g.photo?{id:g.photo,thumb:g.thumb||''}:null;drawGPv();
+  $('#gDel').hidden=!g;$('#gDel').textContent='حذف';delete $('#gDel').dataset.sure;
+  $('#gSave').disabled=false;$('#gSave').textContent='حفظ الهدية';
+  $('#giftSheet').showModal();
+}
+$('#addGift').onclick=()=>openGift();
+$('#gFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('#gErr').textContent='جارٍ تجهيز الصورة…';$('#gSave').disabled=true;
+  try{gPh={file:f,thumb:await compress(f,480,0.72)};drawGPv()}catch{toast('تعذّرت قراءة الصورة')}
+  $('#gErr').textContent='';$('#gSave').disabled=false;
+});
+$('#gfm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const giver=$('#gGiver').value.trim(),gift=$('#gName').value.trim();
+  if(!giver){$('#gErr').textContent='اكتبوا اسم المُهدي.';return}
+  if(!gift){$('#gErr').textContent='اكتبوا الهدية.';return}
+  if(!db){toast('قاعدة البيانات غير متصلة');return}
+  $('#gSave').disabled=true;$('#gSave').textContent='جارٍ الحفظ…';
+  const id=gEdit?gEdit.id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  let at=dOut($('#gAt').value);if(!isFinite(at))at=gEdit?gEdit.at:Date.now();
+  let photo='',thumb='';
+  try{
+    if(gPh&&gPh.id){photo=gPh.id;thumb=gPh.thumb}
+    else if(gPh){
+      const full=await compress(gPh.file,1600,0.82),pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+      await db.doc('photos/'+pid).set({data:full,gift:id,at:Date.now()});photo=pid;thumb=gPh.thumb;
+    }
+  }catch{$('#gErr').textContent='تعذّر حفظ الصورة، حاولوا مرة أخرى.';$('#gSave').disabled=false;$('#gSave').textContent='حفظ الهدية';return}
+  if(gEdit&&gEdit.photo&&gEdit.photo!==photo)db.doc('photos/'+gEdit.photo).delete();
+  const o={id,giver,gift,at,note:$('#gNote').value.trim(),photo,thumb,by:gEdit?gEdit.by||me:me,created:gEdit?gEdit.created||Date.now():Date.now()};
+  if(gEdit)o.editedBy=me;
+  await db.doc('gifts/'+id).set(o);
+  $('#giftSheet').close();toast(gEdit?'حُفظ التعديل':'أُضيفت الهدية');
+});
+$('#gDel').onclick=()=>{
+  const b=$('#gDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد حذف الهدية';return}
+  const g=gEdit;$('#giftSheet').close();
+  if(g.photo)db.doc('photos/'+g.photo).delete();
+  db.doc('gifts/'+g.id).delete();toast('حُذفت الهدية');
+};
+function viewGift(g){
+  $('#gvBody').innerHTML=`${g.photo?`<img class="gview" id="gvImg" src="${esc(g.thumb||'')}" alt="">`:''}
+  <div class="sh"><h3>${esc(g.gift)}</h3><p class="gf" style="margin:2px 0 0;font-weight:700;color:var(--wine)">من ${esc(g.giver)}</p>
+  <p class="sub" style="margin:2px 0 0">${fDay(g.at)}${new Date(g.at).getFullYear()===new Date().getFullYear()?'':' '+N(new Date(g.at).getFullYear())}${ageAt(g.at)?'، '+ageAt(g.at):''}</p>
+  ${g.note?`<p class="mn" style="white-space:pre-line;margin:10px 0 0">${esc(g.note)}</p>`:''}<p class="sub" style="margin-top:10px">سجّلها ${esc(g.by||'—')}</p>
+  <div class="acts2"><button class="btn" type="button" id="gvEdit">تعديل</button><button class="btn ghost" type="button" data-close>إغلاق</button></div></div>`;
+  $('#giftView').showModal();
+  $('#gvEdit').onclick=()=>{$('#giftView').close();openGift(g)};
+  if(g.photo)photo(g.photo).then(d=>{const im=$('#gvImg');if(d&&im)im.src=d}).catch(()=>{});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gift]');if(!b)return;const g=gifts.find(x=>x.id===b.dataset.gift);if(g)viewGift(g)});
+
 $('#setBtn').addEventListener('click',drawNtf);
 
 /* toast */
@@ -812,7 +933,7 @@ $('#toastBtn').onclick=()=>{if(undoFn)undoFn();$('#toast').hidden=true};
 function banner(t){const b=$('#banner');b.textContent=t;b.hidden=!t}
 
 render();
-if(location.hash==='#memories')showTab('mem');
+if(tabOf(location.hash)!=='track')showTab(tabOf(location.hash));
 
 /* data */
 $('#sOut').onclick=()=>{if(window.nasserSignOut)window.nasserSignOut()};
@@ -824,6 +945,7 @@ addEventListener('dberr',()=>toast('تعذّر حفظ آخر تغيير، تحق
   db.collection('entries').onSnapshot(s=>{clearTimeout(slow);banner('');entries=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}}).filter(e=>isFinite(e.at));ready=true;render();if(!me)askWho();else setTimeout(maybePromo,600)},e=>{clearTimeout(slow);const c=(e&&e.code)||'';banner(c==='permission-denied'?'قاعدة البيانات رفضت القراءة (permission-denied). معرّف هذا الحساب: '+(window.nasserUid||'—'):'تعذّر قراءة البيانات ('+(c||'خطأ غير معروف')+'). أعيدوا فتح الصفحة.')});
   db.doc('state/timer').onSnapshot(s=>{timer=s.exists?s.data():null;renderHero()},()=>{});
   if(location.hash==='#memories')memSub();
+  if(location.hash==='#gifts')giftSub();
   db.doc('state/settings').onSnapshot(s=>{if(s.exists)settings={interval:3,names:[],...s.data()};render()},()=>{});
 })();
 }
