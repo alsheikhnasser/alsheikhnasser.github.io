@@ -187,6 +187,23 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .galnav{display:flex;justify-content:center;gap:6px;padding:8px 0 0}
 .galnav i{width:8px;height:8px;border-radius:50%;background:var(--sand)}.galnav i.on{background:var(--wine)}
 #memView .sh,#giftView .sh{padding-top:14px}
+.mw{margin-bottom:14px}.mw .mem{margin-bottom:0;border-end-start-radius:0;border-end-end-radius:0;border-bottom:0}
+.mrx{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:0 0 24px 24px;padding:6px 10px}
+.mw .mem.sp+.mrx{border:2px solid var(--wine);border-top:1px solid var(--line)}
+.rx{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:0;border-radius:99px;background:none;color:var(--mute);font-weight:700;font-size:15px}
+.rx svg{width:22px;height:22px}
+.rx[aria-pressed=true]{color:var(--wine)}.rx[aria-pressed=true] svg{fill:currentColor}
+.likers{font-size:14px;color:var(--mute);margin:6px 0 0}
+.cms{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.cms h4{margin:0 0 8px;font-size:16px}
+.cm{background:var(--sand);border-radius:16px;padding:8px 12px;margin-bottom:8px}
+.cm .ch{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.cm .ch b{color:var(--ink);font-size:14px}
+.cm p{margin:2px 0 0;white-space:pre-line;font-size:15px;overflow-wrap:anywhere}
+.cm .cdel{border:0;background:none;color:var(--late);font-size:13px;font-weight:600;padding:0}
+.cf{display:flex;gap:8px;align-items:flex-end;margin-top:6px}
+.cf textarea{flex:1;min-height:48px;max-height:140px;resize:none}
+.cf .btn{flex:none;min-height:48px;padding:0 18px}
 .gsum{margin-top:14px;color:var(--mute);font-weight:600}
 .gift{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:10px;margin-bottom:12px}
 .gift .gi{width:88px;height:88px;border-radius:16px;overflow:hidden;background:var(--winebg);color:var(--wine);display:grid;place-items:center}
@@ -726,6 +743,7 @@ const PRE=['أول ابتسامة','أول استحمام','أول خروج من
 const ageAt=t=>{const d=Math.round((dayStart(t)-BIRTH)/864e5);return d<0?'':d===0?'يوم ولادته':'عمره '+daysW(d)};
 function memSub(){
   if(memSubbed||!db)return;memSubbed=true;
+  rxSub();
   db.collection('memories').onSnapshot(s=>{mems=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}}).filter(m=>isFinite(m.at));memReady=true;renderMems()},()=>{$('#memList').innerHTML='<div class="list"><div class="empty"><b>تعذّر تحميل الذكريات</b>أعيدوا فتح الصفحة.</div></div>'});
 }
 function grid(th){
@@ -733,6 +751,50 @@ function grid(th){
   const shown=th.slice(0,n>4?4:n);
   return`<div class="mg n${Math.min(n,4)}">${shown.map((t,i)=>i===3&&n>4?`<span class="more"><img src="${esc(t)}" alt=""><b>+${N(n-4)}</b></span>`:`<img src="${esc(t)}" alt="">`).join('')}</div>`;
 }
+let likes=[],comments=[],viewId=null;
+const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.4 3 5 6.4 5c2.1 0 3.4 1.2 4.1 2.4h3C14.2 6.2 15.5 5 17.6 5 21 5 22.7 8.4 21.2 11.4 19 15.6 12 20 12 20z"/></svg>',BUBBLE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+const likesOf=id=>likes.filter(l=>l.memory===id);
+const cmsOf=id=>comments.filter(c=>c.memory===id).sort((a,b)=>a.at-b.at);
+const likeId=id=>id+'__'+encodeURIComponent(me||'').replace(/%/g,'_').slice(0,200);
+function rxRow(id){const L=likesOf(id),n=L.length,c=cmsOf(id).length,mine=!!me&&L.some(l=>l.by===me);
+  return`<div class="mrx"><button type="button" class="rx" data-like="${esc(id)}" aria-pressed="${mine}" aria-label="${mine?'إلغاء الإعجاب':'إعجاب'}">${HEART}${n?N(n):''}</button><button type="button" class="rx" data-cm="${esc(id)}" aria-label="التعليقات">${BUBBLE}${c?N(c):''}</button></div>`}
+function rxSub(){
+  db.collection('memLikes').onSnapshot(s=>{likes=s.docs.map(d=>d.data());renderMems();drawRx()},()=>{});
+  db.collection('memComments').onSnapshot(s=>{comments=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}});renderMems();drawRx()},()=>{});
+}
+function toggleLike(id){
+  if(!me){askWho(()=>toggleLike(id));return}
+  if(!db)return;
+  const lid=likeId(id),mine=likes.find(l=>l.memory===id&&l.by===me);
+  if(mine){likes=likes.filter(l=>l!==mine);db.doc('memLikes/'+lid).delete()}
+  else{const o={memory:id,by:me,at:Date.now()};likes.push(o);db.doc('memLikes/'+lid).set(o)}
+  renderMems();drawRx();
+}
+const likersText=L=>{const n=L.map(l=>l.by);if(!n.length)return'';return'الإعجابات: '+(n.length<=4?n.join('، '):n.slice(0,3).join('، ')+' و'+N(n.length-3)+' غيرهم')};
+function drawRx(){
+  if(!viewId||!$('#memView').open)return;
+  const el=$('#mvRx');if(!el)return;
+  const L=likesOf(viewId),mine=!!me&&L.some(l=>l.by===me),C=cmsOf(viewId);
+  el.innerHTML=`<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="rx" data-like="${esc(viewId)}" aria-pressed="${mine}" style="background:var(--sand)">${HEART}${mine?'أعجبني':'إعجاب'}</button></div>
+  ${L.length?`<p class="likers">${esc(likersText(L))}</p>`:''}
+  <div class="cms"><h4>التعليقات${C.length?' ('+N(C.length)+')':''}</h4>
+  ${C.length?C.map(c=>`<div class="cm"><div class="ch"><span><b>${esc(c.by)}</b>، ${fDate(c.at)} ${fTime(c.at)}</span>${c.by===me?`<button type="button" class="cdel" data-cdel="${esc(c.id)}">حذف</button>`:''}</div><p>${esc(c.text)}</p></div>`).join(''):'<p class="sub" style="margin:0 0 6px">لا توجد تعليقات بعد. كونوا أول من يعلّق.</p>'}
+  </div>`;
+}
+async function sendComment(){
+  if(!me){askWho(()=>{});return}
+  const t=$('#cmIn'),text=t.value.trim();if(!text||!db||!viewId)return;
+  const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const o={id,memory:viewId,text,by:me,at:Date.now()};
+  comments.push(o);t.value='';drawRx();renderMems();
+  await db.doc('memComments/'+id).set(o);
+  const box=$('#mvRx');if(box)box.lastElementChild.scrollIntoView({block:'end',behavior:'smooth'});
+}
+document.addEventListener('click',e=>{
+  const lk=e.target.closest('[data-like]');if(lk){e.stopPropagation();toggleLike(lk.dataset.like);return}
+  const cm=e.target.closest('[data-cm]');if(cm){e.stopPropagation();const m=mems.find(x=>x.id===cm.dataset.cm);if(m){viewMem(m);setTimeout(()=>{const i=$('#cmIn');if(i){i.scrollIntoView({block:'center'});i.focus()}},250)}return}
+  const cd=e.target.closest('[data-cdel]');if(cd){e.stopPropagation();if(!cd.dataset.sure){cd.dataset.sure=1;cd.textContent='تأكيد الحذف';return}const id=cd.dataset.cdel;comments=comments.filter(c=>c.id!==id);db.doc('memComments/'+id).delete();drawRx();renderMems()}
+},true);
 function renderMems(){
   const el=$('#memList');if(!memReady)return;
   const list=mems.filter(m=>mFilter==='all'||m.special).sort((a,b)=>b.at-a.at);
@@ -741,7 +803,7 @@ function renderMems(){
   for(const m of list){
     const mo=new Date(m.at).toLocaleDateString(L,{month:'long',year:'numeric'});
     if(mo!==last){h+=`<p class="mmonth">${mo}</p>`;last=mo}
-    h+=`<button type="button" class="mem ${m.special?'sp':''}" data-mem="${esc(m.id)}">${grid(m.thumbs||[])}<div class="mb">${m.special?'<span class="badge">يوم مميز</span>':''}<h3>${esc(m.title)}</h3><p class="md">${fDate(m.at)}، الساعة ${fTime(m.at)}${ageAt(m.at)?'، '+ageAt(m.at):''}</p>${m.note?`<p class="mn">${esc(m.note)}</p>`:''}<p class="md">أضافها ${esc(m.by||'—')}</p></div></button>`;
+    h+=`<div class="mw"><button type="button" class="mem ${m.special?'sp':''}" data-mem="${esc(m.id)}">${grid(m.thumbs||[])}<div class="mb">${m.special?'<span class="badge">يوم مميز</span>':''}<h3>${esc(m.title)}</h3><p class="md">${fDate(m.at)}، الساعة ${fTime(m.at)}${ageAt(m.at)?'، '+ageAt(m.at):''}</p>${m.note?`<p class="mn">${esc(m.note)}</p>`:''}<p class="md">أضافها ${esc(m.by||'—')}</p></div></button>${rxRow(m.id)}</div>`;
   }
   el.innerHTML=h;
 }
@@ -828,7 +890,11 @@ function viewMem(m){
   <div class="sh">${m.special?'<span class="badge">يوم مميز</span>':''}<h3>${esc(m.title)}</h3>
   <p class="sub" style="margin:2px 0 0">${fDay(m.at)}${new Date(m.at).getFullYear()===new Date().getFullYear()?'':' '+N(new Date(m.at).getFullYear())}، الساعة ${fTime(m.at)}${ageAt(m.at)?'، '+ageAt(m.at):''}</p>
   ${m.note?`<p class="mn">${esc(m.note)}</p>`:''}<p class="sub" style="margin-top:10px">أضافها ${esc(m.by||'—')}</p>
-  <div class="acts2"><button class="btn" type="button" id="mvEdit">تعديل</button><button class="btn ghost" type="button" data-close>إغلاق</button></div></div>`;
+  <div id="mvRx"></div>
+  <form class="cf" id="cmF"><textarea class="in" id="cmIn" maxlength="500" rows="1" placeholder="اكتبوا تعليقًا…"></textarea><button class="btn" type="submit">إرسال</button></form>
+  <div class="acts2"><button class="btn soft" type="button" id="mvEdit">تعديل الذكرى</button><button class="btn ghost" type="button" data-close>إغلاق</button></div></div>`;
+  viewId=m.id;drawRx();
+  $('#cmF').onsubmit=e=>{e.preventDefault();sendComment()};
   $('#memView').showModal();
   $('#mvEdit').onclick=()=>{$('#memView').close();openMem(m)};
   const g=$('#gal');
