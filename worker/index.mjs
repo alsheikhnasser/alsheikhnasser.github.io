@@ -111,7 +111,30 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
       else await send("ذكريات جديدة لنصوري", `أُضيفت ${nf.format(fresh.length)} ذكريات جديدة، منها «${fresh[fresh.length - 1].title}». افتحوا الموقع لمشاهدتها.`, filter, "memory");
     }
   }
-  const next = { ...(r.state || {}), memAt };
+  /* new comments: tell the memory's owner */
+  let cmAt = prevState.cmAt;
+  if (!cmAt) cmAt = now;
+  else {
+    const fresh = await query({ from: [{ collectionId: "memComments" }], where: { fieldFilter: { field: { fieldPath: "at" }, op: "GREATER_THAN", value: enc(cmAt) } }, orderBy: [{ field: { fieldPath: "at" } }], limit: 50 });
+    if (fresh.length) {
+      cmAt = Math.max(cmAt, ...fresh.map(c => c.at));
+      const byMem = {};
+      for (const c of fresh) (byMem[c.memory] = byMem[c.memory] || []).push(c);
+      for (const [mid, cs] of Object.entries(byMem)) {
+        const m = await getDoc("memories/" + mid);
+        if (!m) continue;
+        const authors = new Set(cs.map(c => c.by));
+        const owner = d => wantsMem(d) && (d.id === m.byPush || (m.by && d.name === m.by)) && !authors.has(d.name);
+        const last = cs[cs.length - 1];
+        const snip = last.text.length > 80 ? last.text.slice(0, 80) + "…" : last.text;
+        const body = cs.length === 1
+          ? `من ${last.by} على «${m.title}»: ${snip}`
+          : `${nf.format(cs.length)} تعليقات جديدة على «${m.title}»، آخرها من ${last.by}: ${snip}`;
+        await send(cs.length === 1 ? "تعليق جديد على ذكراك" : "تعليقات جديدة على ذكراك", body, owner, "comment-" + mid);
+      }
+    }
+  }
+  const next = { ...(r.state || {}), memAt, cmAt };
   if (JSON.stringify(next) !== JSON.stringify(prevState)) {
     const body = { fields: Object.fromEntries(Object.entries(next).map(([k, v]) => [k, enc(v)])) };
     const w = await fetchFn(`${base}/state/notify`, { method: "PATCH", headers: H, body: JSON.stringify(body) });
