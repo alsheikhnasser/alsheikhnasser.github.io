@@ -64,7 +64,7 @@ export function partyKey(now) {
   if (p.day !== BIRTH.d || p.hour < 9) return null;
   const m = (p.year - BIRTH.y) * 12 + (p.month - BIRTH.m);
   if (m < 1) return null;
-  if (m < 12) return { key: "m" + m, title: `🎉 نصوري أكمل شهره ${ORD[m]}! 🎈`, body: `🎂 كل شهر وأنت بخير يا الشيخ ناصر. افتحوا الموقع واحتفلوا معنا 🥳` };
+  if (m < 12) return { key: "m" + m, title: `نصوري كمل شهر جديد 🎉`, body: `🥳🥳 أكمل اليوم شهره ${ORD[m]}، كل شهر وأنت بخير يا الشيخ ناصر 🎂` };
   if (m % 12) return null;
   const y = m / 12, o = ORD[y] || nf.format(y);
   return { key: "y" + y, title: `🎂 عيد ميلاد نصوري ${o}! 🎉`, body: `🎈 كل عام وأنت بخير يا الشيخ ناصر. افتحوا الموقع واحتفلوا معنا 🎁🥳` };
