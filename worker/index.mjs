@@ -57,6 +57,19 @@ function enc(x) {
   return { stringValue: String(x) };
 }
 
+const BIRTH = { y: 2026, m: 12, d: 15 };
+const ORD = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر", "السادس عشر", "السابع عشر", "الثامن عشر", "التاسع عشر", "العشرون"];
+export function partyKey(now) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", hourCycle: "h23" }).formatToParts(new Date(now)).map(x => [x.type, +x.value]));
+  if (p.day !== BIRTH.d || p.hour < 9) return null;
+  const m = (p.year - BIRTH.y) * 12 + (p.month - BIRTH.m);
+  if (m < 1) return null;
+  if (m < 12) return { key: "m" + m, title: `🎉 نصوري أكمل شهره ${ORD[m]}! 🎈`, body: `🎂 كل شهر وأنت بخير يا الشيخ ناصر. افتحوا الموقع واحتفلوا معنا 🥳` };
+  if (m % 12) return null;
+  const y = m / 12, o = ORD[y] || nf.format(y);
+  return { key: "y" + y, title: `🎂 عيد ميلاد نصوري ${o}! 🎉`, body: `🎈 كل عام وأنت بخير يا الشيخ ناصر. افتحوا الموقع واحتفلوا معنا 🎁🥳` };
+}
+
 export async function run(env, fetchFn = fetch, now = Date.now()) {
   const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
   const pid = sa.project_id;
@@ -134,7 +147,14 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
       }
     }
   }
-  const next = { ...(r.state || {}), memAt, cmAt };
+  /* monthly (until one year) and yearly birthday celebration, 9:00 Riyadh */
+  let party = prevState.party || "";
+  const pk = partyKey(now);
+  if (pk && pk.key !== party) {
+    party = pk.key;
+    await send(pk.title, pk.body, () => true, "party-" + pk.key);
+  }
+  const next = { ...(r.state || {}), memAt, cmAt, party };
   if (JSON.stringify(next) !== JSON.stringify(prevState)) {
     const body = { fields: Object.fromEntries(Object.entries(next).map(([k, v]) => [k, enc(v)])) };
     const w = await fetchFn(`${base}/state/notify`, { method: "PATCH", headers: H, body: JSON.stringify(body) });

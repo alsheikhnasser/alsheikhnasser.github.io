@@ -235,6 +235,20 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 #memView .mn{white-space:pre-line;margin:10px 0 0}
 .toggle{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:16px;background:var(--sand);font-weight:600;cursor:pointer}
 .toggle input{width:22px;height:22px;accent-color:var(--wine)}
+#party{overflow:hidden;padding:0}
+.pty{position:relative;background:#8fb9df;min-height:420px;display:grid;place-items:end center;overflow:hidden}
+.conf{position:absolute;inset:0;pointer-events:none}
+.conf i{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;background:var(--c);animation:fall var(--d) linear var(--w) infinite}
+.conf i.b{width:30px;height:38px;border-radius:50% 50% 48% 48%;animation:rise var(--d) ease-in var(--w) infinite;top:auto;bottom:-60px}
+.conf i.b::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:26px;background:#2b181366}
+@keyframes fall{to{transform:translateY(520px) rotate(540deg)}}
+@keyframes rise{to{transform:translateY(-560px)}}
+@media(prefers-reduced-motion:reduce){.conf i{animation:none;display:none}}
+.pin{position:relative;margin:120px 12px 12px;background:#f2e9de;color:#2b1813;border-radius:30px;padding:22px 18px 18px;text-align:center;box-shadow:0 14px 30px #2b181333}
+.pin .pk{margin:0;font-weight:700;color:#5b3121;font-size:17px}
+.pin h3{font-family:"Aref Ruqaa",serif;font-size:44px;line-height:1.15;color:#7b1e2a;margin:4px 0 8px}
+.pin p{margin:0 auto;max-width:32ch}
+.pin .acts2{flex-direction:column}.pin .acts2 .btn{flex:none;width:100%}
 #promo{overflow:hidden}
 #promo .ph{position:relative;height:150px;background:#8fb9df;display:grid;place-items:center}
 #promo .ph svg.lat{position:absolute;inset:0;width:100%;height:100%}
@@ -411,6 +425,10 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   <p id="promoP"></p>
   <div class="acts2"><button class="btn" type="button" id="promoGo"></button><button class="btn ghost" type="button" id="promoLater">لاحقًا</button></div></div>
 </dialog>
+
+<dialog id="party"><div class="pty" id="ptyBox"><div class="conf" id="conf" aria-hidden="true"></div>
+  <div class="pin"><p class="pk" id="ptyK"></p><h3 id="ptyH"></h3><p id="ptyP"></p>
+  <div class="acts2"><button class="btn" type="button" id="ptyGo">أضيفوا ذكرى لهذه المناسبة</button><button class="btn ghost" type="button" data-close>إغلاق</button></div></div></div></dialog>
 
 <dialog id="memView"><div id="mvBody"></div></dialog>
 
@@ -739,7 +757,18 @@ addEventListener('hashchange',()=>showTab(tabOf(location.hash)));
 
 /* memories */
 let mems=[],memReady=false,memSubbed=false,mFilter='all';
-const PRE=['أول ابتسامة','أول استحمام','أول خروج من البيت','زيارة الأهل','أسبوعه الأول','شهره الأول','أول ضحكة'];
+/* memory title suggestions, each shown only at the age it suits (days) */
+const PRE_ALL=[['أول ابتسامة',0,120],['أول استحمام',0,45],['أول خروج من البيت',0,75],['زيارة الأهل',0,99999],['عقيقته',0,60],['أول تطعيم',0,75],['يمسك إصبعي',0,100],['أربعينه',30,60],['أول ضحكة',25,180],['يرفع رأسه',30,150],['أول مرة ينقلب',60,240],['أول عيد',0,400],['أول طعام',150,300],['يجلس وحده',120,330],['أول سن',120,420],['أول حبو',180,420],['أول كلمة',240,640],['أول خطوة',270,640]];
+const ORD=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون'];
+const ORDF=['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة'];
+function monthsOld(t=Date.now()){const b=new Date(BIRTH),d=new Date(t);let m=(d.getFullYear()-b.getFullYear())*12+d.getMonth()-b.getMonth();if(d.getDate()<b.getDate())m--;return m}
+function presets(){
+  const d=Math.floor((dayStart(Date.now())-BIRTH)/864e5),out=PRE_ALL.filter(([,a,b])=>d>=a&&d<=b).map(x=>x[0]);
+  const m=monthsOld();
+  if(m>=1&&m<12)out.unshift('أكمل شهره '+ORD[m]);
+  if(m>=12&&m%12<1)out.unshift('عيد ميلاده '+(ORD[m/12|0]||N(m/12|0)));
+  return out;
+}
 const ageAt=t=>{const d=Math.round((dayStart(t)-BIRTH)/864e5);return d<0?'':d===0?'يوم ولادته':'عمره '+daysW(d)};
 function memSub(){
   if(memSubbed||!db)return;memSubbed=true;
@@ -825,14 +854,14 @@ async function compress(file,max,q){
 
 /* memory form */
 let mEdit=null,mPh=[],mTouched=false;
-$('#mPresets').innerHTML=PRE.map(p=>`<button type="button" data-pre="${p}">${p}</button>`).join('');
+const drawPre=()=>$('#mPresets').innerHTML=presets().map(p=>`<button type="button" data-pre="${esc(p)}">${esc(p)}</button>`).join('');
 $('#mPresets').onclick=e=>{const b=e.target.closest('[data-pre]');if(!b)return;$('#mTitle').value=b.dataset.pre;$('#mSp').checked=true};
 function drawPv(){$('#mPv').innerHTML=mPh.map((p,i)=>`<div><img src="${esc(p.thumb)}" alt=""><button type="button" data-rm="${i}" aria-label="إزالة الصورة">×</button></div>`).join('')}
 $('#mPv').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;mPh.splice(+b.dataset.rm,1);drawPv()};
 $('#mAt').addEventListener('input',()=>mTouched=true);
 function openMem(m){
   if(!me){askWho(()=>openMem(m));return}
-  mEdit=m||null;mTouched=false;
+  mEdit=m||null;mTouched=false;drawPre();
   $('#mfTitle').textContent=m?'تعديل الذكرى':'إضافة ذكرى';
   $('#mTitle').value=m?m.title:'';$('#mSp').checked=!!(m&&m.special);$('#mNote').value=m?m.note||'':'';
   $('#mAt').value=toInput(m?m.at:Date.now());$('#mErr').textContent='';$('#mFiles').value='';
@@ -905,6 +934,33 @@ function viewMem(m){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mem]');if(!b)return;const m=mems.find(x=>x.id===b.dataset.mem);if(m)viewMem(m)});
 
+/* monthly / yearly celebration */
+function partyNow(){
+  const now=new Date(),b=new Date(BIRTH);if(now.getDate()!==b.getDate())return null;
+  const m=monthsOld();if(m<1)return null;
+  if(m<12)return{key:'m'+m,k:'🎉 مبارك! 🎉',h:'نصوري أكمل شهره '+ORD[m],p:'كل شهر وأنت بخير يا الشيخ ناصر 🎈 عمره اليوم '+(m===1?'شهر':m===2?'شهران':N(m)+(m<=10?' أشهر':' شهرًا'))+'، ربّي يحفظه ويجعله قرّة عين لأهله 🤍',pre:'أكمل شهره '+ORD[m]};
+  if(m%12)return null;const y=m/12;
+  return{key:'y'+y,k:'🎂 عيد ميلاد سعيد 🎉',h:'عيد ميلاد نصوري '+(ORD[y]||N(y)),p:'كل عام وأنت بخير يا الشيخ ناصر 🎈 أتممت اليوم '+(y===1?'عامك الأول':y===2?'عامين':N(y)+(y<=10?' أعوام':' عامًا'))+'، ربّي يحفظك ويبارك في عمرك 🎁',pre:'عيد ميلاده '+(ORD[y]||N(y))};
+}
+function confetti(){
+  const C=['#7b1e2a','#f2e9de','#5b3121','#e8d8c6','#c9962b','#fbf7f2'];let h='';
+  for(let i=0;i<46;i++)h+=`<i style="left:${Math.random()*100}%;--c:${C[i%C.length]};--d:${(2.6+Math.random()*2.4).toFixed(2)}s;--w:${(-Math.random()*4).toFixed(2)}s"></i>`;
+  for(let i=0;i<7;i++)h+=`<i class="b" style="left:${6+i*14}%;--c:${['#7b1e2a','#f2e9de','#5b3121','#c9962b'][i%4]};--d:${(5+Math.random()*3).toFixed(2)}s;--w:${(-Math.random()*6).toFixed(2)}s"></i>`;
+  $('#conf').innerHTML=h;
+}
+let partyCur=null;
+function maybeParty(force){
+  const p=partyNow();if(!p)return false;
+  if(!force&&ls.get('nasser-party-'+p.key))return false;
+  if(document.querySelector('dialog[open]'))return false;
+  ls.set('nasser-party-'+p.key,'1');partyCur=p;
+  $('#ptyK').textContent=p.k;$('#ptyH').textContent=p.h;$('#ptyP').textContent=p.p;
+  confetti();$('#party').showModal();return true;
+}
+$('#party').addEventListener('close',()=>$('#conf').innerHTML='');
+$('#ptyGo').onclick=()=>{$('#party').close();location.hash='memories';showTab('mem');openMem();if(partyCur){$('#mTitle').value=partyCur.pre;$('#mSp').checked=true}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me)setTimeout(()=>maybeParty(),800)});
+
 /* one-time announcement */
 let promoDone=false,promoCur=null;
 const PROMOS=[
@@ -913,6 +969,7 @@ const PROMOS=[
 ];
 function maybePromo(){
   if(promoDone||!me)return;
+  if(maybeParty())return;
   const pr=PROMOS.find(x=>!ls.get(x.key));if(!pr)return;
   if(document.querySelector('dialog[open]'))return;
   promoDone=true;ls.set(pr.key,'1');promoCur=pr;
