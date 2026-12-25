@@ -63,6 +63,25 @@ export function riyadh(t) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
   return { key: `${p.year}-${p.month}-${p.day}`, h: +p.hour, mi: +p.minute };
 }
+export const DHIKR = [
+  { id: "am", h: 6, m: 0, title: "☀️ أذكار الصباح", body: "لا تنسوا أذكار الصباح، وادعوا لنصوري بالحفظ والبركة 🤍" },
+  { id: "pm", h: 15, m: 0, title: "🌙 أذكار المساء", body: "لا تنسوا أذكار المساء، وادعوا لنصوري بالحفظ والعافية 🤍" },
+  { id: "kahf", h: 14, m: 0, dow: 5, title: "📖 سورة الكهف", body: "لا تنسوا قراءة سورة الكهف في يوم الجمعة 🤍" },
+  { id: "jumaa", h: 17, m: 0, dow: 5, title: "🤲 آخر ساعة من يوم الجمعة", body: "لا تنسوا الدعاء في آخر ساعة من يوم الجمعة، فهي ساعة إجابة، ولا تنسوا نصوري من دعائكم 🤍" },
+];
+export function dhikrDue(now, prev) {
+  const rp = riyadh(now), nowMin = rp.h * 60 + rp.mi, dow = new Date(rp.key + "T00:00:00Z").getUTCDay();
+  const [day, list] = (prev || "").split("|");
+  const done = new Set(day === rp.key && list ? list.split(",") : []);
+  const send = [];
+  for (const d of DHIKR) {
+    if (d.dow !== undefined && d.dow !== dow) continue;
+    const slot = d.h * 60 + d.m;
+    if (nowMin < slot || nowMin >= slot + 30 || done.has(d.id)) continue;
+    done.add(d.id); send.push(d);
+  }
+  return { send, state: rp.key + "|" + [...done].join(",") };
+}
 export function partyKey(now) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", hourCycle: "h23" }).formatToParts(new Date(now)).map(x => [x.type, +x.value]));
   if (p.day !== BIRTH.d || p.hour < 9) return null;
@@ -195,7 +214,12 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
     party = pk.key;
     await send(pk.title, pk.body, () => true, "party-" + pk.key);
   }
-  const next = { ...(r.state || {}), memAt, cmAt, party, medSent };
+  /* daily and Friday reminders to everyone */
+  const dueR = dhikrDue(now, prevState.dhikr || "");
+  for (const d of dueR.send) await send(d.title, d.body, () => true, "dhikr-" + d.id);
+  const dhikr = dueR.state;
+
+  const next = { ...(r.state || {}), memAt, cmAt, party, medSent, dhikr };
   if (JSON.stringify(next) !== JSON.stringify(prevState)) {
     const body = { fields: Object.fromEntries(Object.entries(next).map(([k, v]) => [k, enc(v)])) };
     const w = await fetchFn(`${base}/state/notify`, { method: "PATCH", headers: H, body: JSON.stringify(body) });

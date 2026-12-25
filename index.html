@@ -1219,7 +1219,8 @@ let promoDone=false,promoCur=null;
 const PROMOS=[
  {key:'nasser-promo-memories-2',h:'ذكريات نصوري',p:'أضيفوا ذكرى جميلة عشتوها مع نصوري لتبقى محفوظة لنا ونرجع لها إذا كبر.',go:'أضيفوا ذكرى الآن',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>',run:()=>{location.hash='memories';showTab('mem');openMem()}},
  {key:'nasser-promo-gifts-2',h:'هدايا نصوري',p:'من جابته هدية لنصوري؟ الحين تقدرون تحفظونها بموقعه عشان يوجب العرب لا كبر 🤍',go:'جرّبوا الخاصية',ic:null,run:()=>{location.hash='gifts';showTab('gift');openGift()}},
- {key:'nasser-promo-meds-1',h:'أدوية نصوري',p:'إذا كان لنصوري دواء، أضيفوه في قسم «الأدوية» مع وقته وكميته ومدته، ويصلكم تذكير في موعد كل جرعة، وتذكير ثانٍ إذا مرّت نصف ساعة دون تسجيلها. وإذا انتهت مدة العلاج انتقل وحده إلى الأدوية السابقة وتوقفت تذكيراته.',go:'أضيفوا دواءً',ic:PILL_SVG,run:()=>{location.hash='meds';showTab('meds');openMed()}}
+ {key:'nasser-promo-meds-1',h:'أدوية نصوري',p:'إذا كان لنصوري دواء، أضيفوه في قسم «الأدوية» مع وقته وكميته ومدته، ويصلكم تذكير في موعد كل جرعة، وتذكير ثانٍ إذا مرّت نصف ساعة دون تسجيلها. وإذا انتهت مدة العلاج انتقل وحده إلى الأدوية السابقة وتوقفت تذكيراته.',go:'أضيفوا دواءً',ic:PILL_SVG,run:()=>{location.hash='meds';showTab('meds');openMed()}},
+ {key:'nasser-promo-dhikr-1',h:'تذكيرات يومية',p:'سيصلكم كل يوم تذكير بأذكار الصباح الساعة ٦ صباحًا، وأذكار المساء الساعة ٣ عصرًا، مع الدعاء لنصوري. وفي يوم الجمعة تذكير بقراءة سورة الكهف الساعة ٢ ظهرًا، وبالدعاء في آخر ساعة منه الساعة ٥ مساءً 🤍',go:'إعدادات الإشعارات',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',run:()=>{$('#setBtn').click()}}
 ];
 function maybePromo(){
   if(promoDone||!me)return;
