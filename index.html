@@ -1163,7 +1163,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 let promoDone=false,promoCur=null;
 const PROMOS=[
  {key:'nasser-promo-memories-2',h:'ذكريات نصوري',p:'أضيفوا ذكرى جميلة عشتوها مع نصوري لتبقى محفوظة لنا ونرجع لها إذا كبر.',go:'أضيفوا ذكرى الآن',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>',run:()=>{location.hash='memories';showTab('mem');openMem()}},
- {key:'nasser-promo-gifts-2',h:'هدايا نصوري',p:'من جابته هدية لنصوري؟ الحين تقدرون تحفظونها بموقعه عشان يوجب العرب لا كبر 🤍',go:'جرّبوا الخاصية',ic:null,run:()=>{location.hash='gifts';showTab('gift');openGift()}}
+ {key:'nasser-promo-gifts-2',h:'هدايا نصوري',p:'من جابته هدية لنصوري؟ الحين تقدرون تحفظونها بموقعه عشان يوجب العرب لا كبر 🤍',go:'جرّبوا الخاصية',ic:null,run:()=>{location.hash='gifts';showTab('gift');openGift()}},
+ {key:'nasser-promo-meds-1',h:'أدوية نصوري',p:'إذا كان لنصوري دواء، أضيفوه في قسم «الأدوية» مع وقته وكميته ومدته، ويصلكم تذكير في موعد كل جرعة، وتذكير ثانٍ إذا مرّت نصف ساعة دون تسجيلها. وإذا انتهت مدة العلاج انتقل وحده إلى الأدوية السابقة وتوقفت تذكيراته.',go:'أضيفوا دواءً',ic:PILL_SVG,run:()=>{location.hash='meds';showTab('meds');openMed()}}
 ];
 function maybePromo(){
   if(promoDone||!me)return;
