@@ -941,9 +941,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mem]');if(
 function partyNow(){
   const now=new Date(),b=new Date(BIRTH);if(now.getDate()!==b.getDate())return null;
   const m=monthsOld();if(m<1)return null;
-  if(m<12)return{key:'m'+m,k:'🥳🥳',h:'نصوري كمل شهر جديد 🎉',p:'كل شهر وأنت بخير يا الشيخ ناصر 🎈 عمره اليوم '+(m===1?'شهر':m===2?'شهران':N(m)+(m<=10?' أشهر':' شهرًا'))+'، ربّي يحفظه ويجعله قرّة عين لأهله 🤍',pre:'أكمل شهره '+ORD[m]};
+  if(m<12)return{key:'m'+m,k:'',h:'نصوري كمل شهر جديد 🎉',p:'كل شهر وأنت بخير يا الشيخ ناصر 🎈 عمره اليوم '+(m===1?'شهر':m===2?'شهران':N(m)+(m<=10?' أشهر':' شهرًا'))+'، ربّي يحفظه ويجعله قرّة عين لأهله 🤍',pre:'أكمل شهره '+ORD[m]};
   if(m%12)return null;const y=m/12;
-  return{key:'y'+y,k:'🥳🥳',h:'عيد ميلاد نصوري '+(ORD[y]||N(y)),p:'كل عام وأنت بخير يا الشيخ ناصر 🎈 أتممت اليوم '+(y===1?'عامك الأول':y===2?'عامين':N(y)+(y<=10?' أعوام':' عامًا'))+'، ربّي يحفظك ويبارك في عمرك 🎁',pre:'عيد ميلاده '+(ORD[y]||N(y))};
+  return{key:'y'+y,k:'',h:'عيد ميلاد نصوري '+(ORD[y]||N(y)),p:'كل عام وأنت بخير يا الشيخ ناصر 🎈 أتممت اليوم '+(y===1?'عامك الأول':y===2?'عامين':N(y)+(y<=10?' أعوام':' عامًا'))+'، ربّي يحفظك ويبارك في عمرك 🎁',pre:'عيد ميلاده '+(ORD[y]||N(y))};
 }
 function confetti(){
   const C=['#7b1e2a','#f2e9de','#5b3121','#e8d8c6','#c9962b','#fbf7f2'];let h='';
@@ -957,7 +957,7 @@ function maybeParty(force){
   if(!force&&ls.get('nasser-party-'+p.key))return false;
   if(document.querySelector('dialog[open]'))return false;
   ls.set('nasser-party-'+p.key,'1');partyCur=p;
-  $('#ptyK').textContent=p.k;$('#ptyH').textContent=p.h;$('#ptyP').textContent=p.p;
+  $('#ptyK').textContent=p.k;$('#ptyK').hidden=!p.k;$('#ptyH').textContent=p.h;$('#ptyP').textContent=p.p;
   confetti();$('#party').showModal();return true;
 }
 $('#party').addEventListener('close',()=>$('#conf').innerHTML='');
