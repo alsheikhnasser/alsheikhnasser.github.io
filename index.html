@@ -427,7 +427,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   <p class="sub">يبدأ اليوم في الإحصاءات عند منتصف الليل.</p>
   <div class="ntf" id="ntf">
     <h4>الإشعارات</h4>
-    <p>تذكير الرضعة يصل قبل موعدها المتوقع بنحو ٢٠ دقيقة، ثم مرة أخرى إذا تأخرت. وإشعار الذكريات يصل عند إضافة ذكرى جديدة، وعند تعليق أحد على ذكرى أضفتموها. وتذكير الأدوية يصل في موعد كل جرعة.</p>
+    <p>تذكير الرضعة يصل قبل موعدها المتوقع بنحو ٢٠ دقيقة، ثم مرة أخرى إذا تأخرت. وإشعار الذكريات يصل عند إضافة ذكرى جديدة، وعند تعليق أحد على ذكرى أضفتموها. وتذكير الأدوية يصل في موعد كل جرعة، ومرة أخرى إذا مرّ نصف ساعة دون تسجيلها، لمن فعّل «تذكير الرضعة والأدوية».</p>
     <div id="ntfBody"></div>
   </div>
   <div class="acts2"><button class="btn" type="submit">حفظ</button><button class="btn ghost" type="button" data-close>إغلاق</button></div>
@@ -1181,7 +1181,7 @@ $('#promoLater').onclick=()=>$('#promo').close();
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function getPrefs(){try{const p=JSON.parse(ls.get('nasser-push-prefs')||'null');if(p)return p}catch{}return{feed:/أم ناصر/.test(me||''),mem:true,meds:/أم ناصر/.test(me||'')}}
-const prefsHTML=p=>`<label class="toggle" style="margin-bottom:8px;background:var(--card)"><input type="checkbox" id="pfFeed" ${p.feed?'checked':''}>تذكير الرضعة</label><label class="toggle" style="margin-bottom:10px;background:var(--card)"><input type="checkbox" id="pfMem" ${p.mem?'checked':''}>الذكريات والتعليقات</label><label class="toggle" style="margin-bottom:10px;background:var(--card)"><input type="checkbox" id="pfMeds" ${p.meds?'checked':''}>تذكير الأدوية</label>`;
+const prefsHTML=p=>`<label class="toggle" style="margin-bottom:8px;background:var(--card)"><input type="checkbox" id="pfFeed" ${p.feed?'checked':''}>تذكير الرضعة والأدوية</label><label class="toggle" style="margin-bottom:10px;background:var(--card)"><input type="checkbox" id="pfMem" ${p.mem?'checked':''}>الذكريات والتعليقات</label>`;
 async function drawNtf(){
   const el=$('#ntfBody');const id=ls.get('nasser-push');
   if(isIOS&&!standalone){el.innerHTML=`<ol><li>اضغطوا زر المشاركة في Safari (المربع والسهم).</li><li>اختاروا «إضافة إلى الشاشة الرئيسية».</li><li>افتحوا الموقع من أيقونة «ناصر» على الشاشة الرئيسية، ثم عودوا إلى هنا.</li></ol><p>تتطلب Apple ذلك لتصل الإشعارات إلى الآيفون.</p>`;return}
@@ -1192,15 +1192,15 @@ async function drawNtf(){
   el.innerHTML=`<p>اختاروا ما يصل إلى هذا الجهاز:</p>${prefsHTML(p)}<button class="btn" type="button" id="ntfOn" style="width:100%">تفعيل الإشعارات على هذا الجهاز</button>`;
 }
 document.addEventListener('change',async e=>{
-  if(e.target.id!=='pfFeed'&&e.target.id!=='pfMem'&&e.target.id!=='pfMeds')return;
-  const p={feed:$('#pfFeed').checked,mem:$('#pfMem').checked,meds:$('#pfMeds').checked};ls.set('nasser-push-prefs',JSON.stringify(p));
+  if(e.target.id!=='pfFeed'&&e.target.id!=='pfMem')return;
+  const p={feed:$('#pfFeed').checked,mem:$('#pfMem').checked};ls.set('nasser-push-prefs',JSON.stringify(p));
   const id=ls.get('nasser-push');if(id&&window.nasserPush){try{await window.nasserPush.update(id,p);toast('حُفظ اختياركم')}catch{toast('تعذّر حفظ الاختيار')}}
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='ntfOn'){
     if(!me){askWho(()=>{});return}
-    const p={feed:$('#pfFeed').checked,mem:$('#pfMem').checked,meds:$('#pfMeds').checked};ls.set('nasser-push-prefs',JSON.stringify(p));
+    const p={feed:$('#pfFeed').checked,mem:$('#pfMem').checked};ls.set('nasser-push-prefs',JSON.stringify(p));
     b.disabled=true;b.textContent='جارٍ التفعيل…';
     try{const id=await window.nasserPush.enable(me,p);ls.set('nasser-push',id);toast('فُعّلت الإشعارات على هذا الجهاز')}
     catch(x){toast(x&&x.message==='denied'?'رُفض إذن الإشعارات. فعّلوه من إعدادات الجهاز ثم حاولوا مجددًا':'تعذّر تفعيل الإشعارات')}

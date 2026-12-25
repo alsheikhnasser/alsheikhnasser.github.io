@@ -151,37 +151,42 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
       }
     }
   }
-  /* medicine reminders: at each dose time, unless already given */
+  /* medicine reminders: at each dose time, and again 30 minutes later if still not recorded */
   const rp = riyadh(now), today = rp.key, nowMin = rp.h * 60 + rp.mi;
-  let [sentDay, sentList] = (prevState.medSent || "").split("|");
-  let sent = new Set(sentDay === today && sentList ? sentList.split(",") : []);
+  const yesterday = riyadh(now - 864e5).key;
+  const sent = new Set((prevState.medSent || "").split(",").filter(k => k && (k.startsWith(today) || k.startsWith(yesterday))));
   const medsAll = await query({ from: [{ collectionId: "meds" }], limit: 300 });
-  const due = {};
+  const due = {}, late = {};
   for (const m of medsAll) {
     if (m.stopped || !Array.isArray(m.times)) continue;
-    const startKey = riyadh(m.start).key, startDay = Date.parse(startKey + "T00:00:00Z"), todayDay = Date.parse(today + "T00:00:00Z");
-    if (todayDay < startDay) continue;
-    if (m.days > 0 && todayDay >= startDay + m.days * 864e5) continue;
-    for (const hm of m.times) {
-      const [h, mi] = hm.split(":").map(Number), slot = h * 60 + mi;
-      if (nowMin < slot || nowMin >= slot + 30) continue;
-      if (todayDay === startDay && m.created) { const c = riyadh(m.created); if (c.key === today && slot < c.h * 60 + c.mi - 30) continue; }
-      const k = m.id + "@" + hm.replace(":", "");
-      if (sent.has(k)) continue;
-      sent.add(k);
-      const lg = await getDoc("medLogs/" + m.id + "_" + today + "_" + hm.replace(":", ""));
-      if (lg) continue;
-      (due[hm] = due[hm] || []).push(m);
+    const startKey = riyadh(m.start).key, startDay = Date.parse(startKey + "T00:00:00Z");
+    for (const [dk, off] of [[today, 0], [yesterday, 1440]]) {
+      const dayMs = Date.parse(dk + "T00:00:00Z");
+      if (dayMs < startDay) continue;
+      if (m.days > 0 && dayMs >= startDay + m.days * 864e5) continue;
+      for (const hm of m.times) {
+        const [h, mi] = hm.split(":").map(Number), slot = h * 60 + mi, since = nowMin + off - slot;
+        const phase = since >= 0 && since < 30 ? "due" : since >= 30 && since < 60 ? "late" : null;
+        if (!phase) continue;
+        if (dayMs === startDay && m.created) { const c = riyadh(m.created); if (c.key === dk && slot < c.h * 60 + c.mi - 30) continue; }
+        const k = dk + "@" + m.id + "@" + hm.replace(":", "") + (phase === "late" ? "!" : "");
+        if (sent.has(k)) continue;
+        sent.add(k);
+        const lg = await getDoc("medLogs/" + m.id + "_" + dk + "_" + hm.replace(":", ""));
+        if (lg) continue;
+        const bag = phase === "due" ? due : late;
+        (bag[hm] = bag[hm] || []).push(m);
+      }
     }
   }
-  const wantsMeds = d => d.meds === true || (d.meds === undefined && d.feed === true);
-  for (const [hm, ms] of Object.entries(due)) {
-    const [h, mi] = hm.split(":").map(Number);
-    const tt = new Date(Date.UTC(2000, 0, 1, h, mi)).toLocaleTimeString(L, { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
-    const list = ms.map(m => m.name + (m.dose ? ": " + m.dose : "")).join("، ");
-    await send("💊 حان موعد دواء نصوري", `${list}، الساعة ${tt}. سجّلوا الجرعة في الموقع بعد إعطائها.`, wantsMeds, "med-" + hm, SITE + "#meds");
-  }
-  const medSent = today + "|" + [...sent].join(",");
+  const wantsFeed2 = d => d.feed === true;
+  const tFmt = hm => { const [h, mi] = hm.split(":").map(Number); return new Date(Date.UTC(2000, 0, 1, h, mi)).toLocaleTimeString(L, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }); };
+  const listOf = ms => ms.map(m => m.name + (m.dose ? " (" + m.dose + ")" : "")).join("، ");
+  for (const [hm, ms] of Object.entries(due))
+    await send("💊 حان موعد دواء نصوري", `${listOf(ms)}، الساعة ${tFmt(hm)}. سجّلوا الجرعة في الموقع بعد إعطائها.`, wantsFeed2, "med-" + hm, SITE + "#meds");
+  for (const [hm, ms] of Object.entries(late))
+    await send("⏰ لم تُسجَّل جرعة دواء نصوري", `${listOf(ms)}، كان موعده الساعة ${tFmt(hm)} ولم يُسجَّل بعد. إن أُعطي فسجّلوه في الموقع.`, wantsFeed2, "med-" + hm, SITE + "#meds");
+  const medSent = [...sent].join(",");
 
   /* monthly (until one year) and yearly birthday celebration, 9:00 Riyadh */
   let party = prevState.party || "";
