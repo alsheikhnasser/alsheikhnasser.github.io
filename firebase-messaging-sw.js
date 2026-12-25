@@ -12,8 +12,9 @@ firebase.initializeApp({
 firebase.messaging();
 self.addEventListener("notificationclick", e => {
   e.notification.close();
+  const d = e.notification.data || {}, url = (d.FCM_MSG && d.FCM_MSG.data && d.FCM_MSG.data.url) || d.url || "./";
   e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
-    for (const c of list) if ("focus" in c) return c.focus();
-    return clients.openWindow("./");
+    for (const c of list) if ("focus" in c) { c.postMessage({ open: url }); return c.focus(); }
+    return clients.openWindow(url);
   }));
 });

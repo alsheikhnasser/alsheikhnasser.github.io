@@ -155,8 +155,8 @@ textarea.in{min-height:72px;resize:vertical}
 .err{color:var(--late);font-weight:600;font-size:14px;margin:10px 0 0;min-height:1em}
 [hidden]{display:none!important}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-.tabs{position:fixed;inset:auto 0 0 0;z-index:8;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
-.tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 4px;border:0;border-radius:16px;background:none;font-weight:700;font-size:16px;color:var(--mute)}
+.tabs{position:fixed;inset:auto 0 0 0;z-index:8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px max(10px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 2px;border:0;border-radius:16px;background:none;font-weight:700;font-size:13px;color:var(--mute)}
 .tabs button svg{width:22px;height:22px}
 .tabs button[aria-current=page]{background:var(--winebg);color:var(--wine)}
 .memtop{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px}
@@ -235,6 +235,30 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 #memView .mn{white-space:pre-line;margin:10px 0 0}
 .toggle{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:16px;background:var(--sand);font-weight:600;cursor:pointer}
 .toggle input{width:22px;height:22px;accent-color:var(--wine)}
+.mday{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px 14px}
+.dose{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.dose:last-child{border-bottom:0}
+.dose .tm{font-weight:700;font-size:15px;text-align:center;background:var(--sand);border-radius:12px;padding:6px 2px}
+.dose b{display:block;font-size:16px}
+.dose small{display:block;color:var(--mute);font-size:13px}
+.dose.late .tm{background:var(--winebg);color:var(--wine)}.dose.late small.st{color:var(--wine);font-weight:700}
+.dose.done .tm{background:#dfeedd;color:#2f6b3a}.dose.done small.st{color:#2f6b3a;font-weight:600}
+.give{min-height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--wine);color:#fff7ef;font-weight:700;font-size:15px}
+.give.ok{background:#dfeedd;color:#2f6b3a;display:inline-flex;align-items:center;gap:4px}
+.give.ok svg{width:18px;height:18px}
+.med{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:10px;margin-bottom:12px}
+.med .mi{width:72px;height:72px;border-radius:16px;overflow:hidden;background:var(--bluebg);color:var(--blued);display:grid;place-items:center}
+.med .mi img{width:100%;height:100%;object-fit:cover}.med .mi svg{width:34px;height:34px}
+.med h3{margin:0;font-size:18px}
+.med .md{color:var(--mute);font-size:14px;margin:2px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{font-size:13px;font-weight:700;background:var(--sand);border-radius:99px;padding:2px 10px}
+.prog{height:6px;border-radius:99px;background:var(--sand);margin-top:8px;overflow:hidden}.prog b{display:block;height:100%;background:var(--blued);border-radius:99px}
+.med.old{opacity:.75}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.times label{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.mlog{margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+.mlog li{padding:6px 0;border-bottom:1px solid var(--line)}
 #party{overflow:hidden;padding:0}
 .pty{position:relative;background:#8fb9df;min-height:420px;display:grid;place-items:end center;overflow:hidden}
 .conf{position:absolute;inset:0;pointer-events:none}
@@ -368,6 +392,17 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   <div id="giftList"><div class="list"><div class="empty">جارٍ التحميل…</div></div></div>
 </main>
 
+<main class="wrap" id="vMeds" hidden>
+  <div class="memtop">
+    <div><h2>أدوية ناصر</h2><p>مواعيد اليوم، وتسجيل كل جرعة تُعطى.</p></div>
+    <button class="btn" type="button" id="addMed">إضافة دواء</button>
+  </div>
+  <div id="medToday"></div>
+  <h2 style="margin-top:26px;font-size:22px">الأدوية الحالية</h2>
+  <div id="medList" style="margin-top:12px"><div class="list"><div class="empty">جارٍ التحميل…</div></div></div>
+  <details id="medOldBox" hidden style="margin-top:18px"><summary style="font-weight:700;font-size:18px;cursor:pointer;min-height:44px">الأدوية السابقة</summary><div id="medOld" style="margin-top:12px"></div></details>
+</main>
+
 <footer>
   <svg class="lat" aria-hidden="true"><rect width="100%" height="100%" fill="url(#lp)"/></svg>
   <p>صُنع بحبّ من <b>خالة نجد</b></p>
@@ -392,7 +427,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   <p class="sub">يبدأ اليوم في الإحصاءات عند منتصف الليل.</p>
   <div class="ntf" id="ntf">
     <h4>الإشعارات</h4>
-    <p>تذكير الرضعة يصل قبل موعدها المتوقع بنحو ٢٠ دقيقة، ثم مرة أخرى إذا تأخرت. وإشعار الذكريات يصل عند إضافة ذكرى جديدة، وعند تعليق أحد على ذكرى أضفتموها.</p>
+    <p>تذكير الرضعة يصل قبل موعدها المتوقع بنحو ٢٠ دقيقة، ثم مرة أخرى إذا تأخرت. وإشعار الذكريات يصل عند إضافة ذكرى جديدة، وعند تعليق أحد على ذكرى أضفتموها. وتذكير الأدوية يصل في موعد كل جرعة.</p>
     <div id="ntfBody"></div>
   </div>
   <div class="acts2"><button class="btn" type="submit">حفظ</button><button class="btn ghost" type="button" data-close>إغلاق</button></div>
@@ -403,6 +438,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   <button type="button" data-tab="track" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4v3h-4z"/><path d="M9 5h6l1 4v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9z"/></svg>المتابعة</button>
   <button type="button" data-tab="mem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>الذكريات</button>
   <button type="button" data-tab="gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13"/><path d="M12 8C10 4 6 4 6.5 6.5S12 8 12 8zM12 8c2-4 6-4 5.5-1.5S12 8 12 8z"/></svg>الهدايا</button>
+  <button type="button" data-tab="meds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="M9.4 8.9l5.2 6.2" /></svg>الأدوية</button>
 </nav>
 
 <dialog id="memSheet"><form class="sh" id="mf" novalidate>
@@ -451,6 +487,24 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   <p class="err" id="gErr"></p>
   <div class="acts2"><button class="btn" type="submit" id="gSave">حفظ الهدية</button><button class="btn ghost del" type="button" id="gDel" hidden>حذف</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>
 </form></dialog>
+
+<dialog id="medSheet"><form class="sh" id="mdf" novalidate>
+  <h3 id="mdTitle">إضافة دواء</h3>
+  <div class="fld"><label for="mdName">اسم الدواء</label><input class="in" id="mdName" maxlength="60" placeholder="مثلًا: فيتامين د"></div>
+  <div class="fld"><label for="mdDose">الكمية</label><input class="in" id="mdDose" maxlength="40" placeholder="مثلًا: قطرة واحدة، أو ٢٫٥ مل"></div>
+  <div class="fld"><span class="lb">كم مرة في اليوم؟</span><div class="seg" id="mdFreq"></div></div>
+  <div class="fld"><span class="lb">الأوقات</span><div class="times" id="mdTimes"></div></div>
+  <div class="fld"><span class="lb">مدة العلاج</span><div class="seg" id="mdDur"></div>
+    <div class="unit" id="mdDaysF" hidden style="margin-top:8px"><input class="in" id="mdDays" type="number" inputmode="numeric" min="1" max="365"><span>يومًا</span></div></div>
+  <div class="fld"><label for="mdStart">يبدأ من</label><input class="in" type="date" id="mdStart"></div>
+  <div class="fld"><span class="lb">صورة الدواء <span class="opt">(اختياري)</span></span>
+    <label class="addph" id="mdAdd"><input type="file" id="mdFile" accept="image/*">إضافة صورة</label><div id="mdPv"></div></div>
+  <div class="fld"><label for="mdNote">ملاحظة <span class="opt">(اختياري)</span></label><textarea class="in" id="mdNote" maxlength="500" placeholder="مثلًا: بعد الرضعة"></textarea></div>
+  <p class="err" id="mdErr"></p>
+  <div class="acts2"><button class="btn" type="submit" id="mdSave">حفظ الدواء</button><button class="btn ghost del" type="button" id="mdDel" hidden>حذف</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>
+</form></dialog>
+
+<dialog id="medView"><div id="mvdBody"></div></dialog>
 
 <dialog id="giftView"><div id="gvBody"></div></dialog>
 
@@ -744,12 +798,12 @@ $('#themeBtn').onclick=()=>{theme={auto:'dark',dark:'light',light:'auto'}[theme]
 applyTheme();
 
 /* tabs */
-const HASH={mem:'memories',gift:'gifts'};
-const tabOf=h=>h==='#memories'?'mem':h==='#gifts'?'gift':'track';
+const HASH={mem:'memories',gift:'gifts',meds:'meds'};
+const tabOf=h=>h==='#memories'?'mem':h==='#gifts'?'gift':h==='#meds'?'meds':'track';
 function showTab(t){
-  const mem=t==='mem';$('#vTrack').hidden=t!=='track';$('#vMem').hidden=!mem;$('#vGift').hidden=t!=='gift';
+  const mem=t==='mem';$('#vTrack').hidden=t!=='track';$('#vMem').hidden=!mem;$('#vGift').hidden=t!=='gift';$('#vMeds').hidden=t!=='meds';
   for(const b of document.querySelectorAll('[data-tab]'))b.toggleAttribute('aria-current',b.dataset.tab===t),b.dataset.tab===t&&b.setAttribute('aria-current','page');
-  if(mem)memSub();if(t==='gift')giftSub();
+  if(mem)memSub();if(t==='gift')giftSub();if(t==='meds')medSub();
   scrollTo(0,0);
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(HASH[t])location.hash=HASH[t];else history.replaceState(null,'',location.pathname);showTab(t)});
@@ -937,6 +991,147 @@ function viewMem(m){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mem]');if(!b)return;const m=mems.find(x=>x.id===b.dataset.mem);if(m)viewMem(m)});
 
+/* medicines */
+let meds=[],medLogs=[],medReady=false,medSubbed=false,mdEdit=null,mdPh=null;
+const PILL_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="M9.4 8.9l5.2 6.2" /></svg>';
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>';
+const DEF_TIMES={1:['08:00'],2:['08:00','20:00'],3:['06:00','14:00','22:00'],4:['06:00','12:00','18:00','00:00'],6:['02:00','06:00','10:00','14:00','18:00','22:00']};
+const dKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dParse=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Date(+m[1],m[2]-1,+m[3]).getTime():NaN};
+const slotAt=(day,hm)=>{const [h,m]=hm.split(':').map(Number);const d=new Date(day);d.setHours(h,m,0,0);return d.getTime()};
+const fHM=hm=>fTime(slotAt(dayStart(Date.now()),hm));
+const medEnd=m=>m.days>0?m.start+m.days*864e5:Infinity;
+const medActive=(m,t=Date.now())=>!m.stopped&&dayStart(t)>=m.start&&dayStart(t)<medEnd(m);
+const medOld=(m,t=Date.now())=>m.stopped||dayStart(t)>=medEnd(m);
+const logId=(mid,day,hm)=>mid+'_'+day+'_'+hm.replace(':','');
+const freqTxt=n=>n===1?'مرة في اليوم':n===2?'مرتين في اليوم':N(n)+' مرات في اليوم';
+const daysTxt=n=>n===1?'يوم واحد':n===2?'يومان':N(n)+(n<=10?' أيام':' يومًا');
+function medSub(){
+  if(medSubbed||!db)return;medSubbed=true;
+  db.collection('meds').onSnapshot(s=>{meds=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}});medReady=true;renderMeds()},()=>{$('#medList').innerHTML='<div class="list"><div class="empty"><b>تعذّر تحميل الأدوية</b>أعيدوا فتح الصفحة.</div></div>'});
+  db.collection('medLogs').onSnapshot(s=>{medLogs=s.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}});renderMeds()},()=>{});
+}
+function todayDoses(){
+  const now=Date.now(),day=dayStart(now),dk=dKey(now),out=[];
+  for(const m of meds){
+    if(!medActive(m,now))continue;
+    for(const hm of m.times||[]){
+      const at=slotAt(day,hm);
+      if(day===m.start&&m.created&&at<m.created-30*6e4)continue;
+      const lg=medLogs.find(l=>l.id===logId(m.id,dk,hm));
+      out.push({m,hm,at,lg});
+    }
+  }
+  return out.sort((a,b)=>a.at-b.at);
+}
+function renderMeds(){
+  if(!medReady)return;
+  const now=Date.now(),ds=todayDoses();
+  $('#medToday').innerHTML=ds.length?`<div class="mday"><h3 style="margin:10px 0 2px;font-size:18px">جرعات اليوم</h3>${ds.map(({m,hm,at,lg})=>{
+    const late=!lg&&now>at+15*6e4,cls=lg?'done':late?'late':'';
+    const st=lg?`أُعطي الساعة ${fTime(lg.at)}، ${esc(lg.by)}`:late?'متأخر، لم يُسجَّل بعد':now>=at?'حان موعده':'لم يحن موعده';
+    return`<div class="dose ${cls}"><span class="tm">${fHM(hm)}</span><span><b>${esc(m.name)}</b><small>${esc(m.dose||'')}</small><small class="st">${st}</small></span>${lg?`<button type="button" class="give ok" data-undo="${esc(lg.id)}" aria-label="إلغاء التسجيل">${CHECK}أُعطي</button>`:`<button type="button" class="give" data-give="${esc(m.id)}" data-hm="${hm}">أُعطي</button>`}</div>`}).join('')}</div>`:'';
+  const act=meds.filter(m=>!medOld(m,now)).sort((a,b)=>(b.created||0)-(a.created||0));
+  const old=meds.filter(m=>medOld(m,now)).sort((a,b)=>Math.min(medEnd(b),b.stoppedAt||Infinity)-Math.min(medEnd(a),a.stoppedAt||Infinity));
+  $('#medList').innerHTML=act.length?act.map(medCard).join(''):'<div class="list"><div class="empty"><b>لا توجد أدوية حالية</b>أضيفوا دواءً من زر «إضافة دواء» لتظهر مواعيده هنا.</div></div>';
+  $('#medOldBox').hidden=!old.length;$('#medOld').innerHTML=old.map(m=>medCard(m,true)).join('');
+}
+function medPeriod(m,now=Date.now()){
+  if(m.stopped)return'أُوقف '+fDate(m.stoppedAt||now);
+  if(!(m.days>0))return'مستمر منذ '+fDate(m.start);
+  const end=medEnd(m)-864e5;
+  if(dayStart(now)<m.start)return'يبدأ '+fDate(m.start)+' لمدة '+daysTxt(m.days);
+  if(dayStart(now)>end)return'انتهى '+fDate(end);
+  const d=Math.floor((dayStart(now)-m.start)/864e5)+1;
+  return'اليوم '+N(d)+' من '+N(m.days)+'، ينتهي '+fDate(end);
+}
+function medCard(m,old){
+  const prog=m.days>0&&!old?Math.min(100,((Math.floor((dayStart(Date.now())-m.start)/864e5)+1)/m.days)*100):0;
+  return`<button type="button" class="med ${old?'old':''}" data-med="${esc(m.id)}"><span class="mi">${m.thumb?`<img src="${esc(m.thumb)}" alt="">`:PILL_SVG}</span><span><h3>${esc(m.name)}</h3><p class="md">${esc(m.dose||'')}${m.dose?'، ':''}${freqTxt((m.times||[]).length)}</p><span class="chips">${(m.times||[]).map(t=>`<span>${fHM(t)}</span>`).join('')}</span><p class="md">${medPeriod(m)}</p>${prog?`<span class="prog" style="display:block"><b style="width:${prog}%"></b></span>`:''}</span></button>`;
+}
+document.addEventListener('click',async e=>{
+  const g=e.target.closest('[data-give]');
+  if(g){if(!me){askWho(()=>{});return}const m=meds.find(x=>x.id===g.dataset.give);if(!m||!db)return;const dk=dKey(Date.now()),id=logId(m.id,dk,g.dataset.hm);
+    const o={id,med:m.id,day:dk,slot:g.dataset.hm,at:Date.now(),by:me};medLogs.push(o);renderMeds();await db.doc('medLogs/'+id).set(o);toast('سُجّلت جرعة '+m.name,()=>{medLogs=medLogs.filter(l=>l.id!==id);db.doc('medLogs/'+id).delete();renderMeds()});return}
+  const u=e.target.closest('[data-undo]');
+  if(u){if(!u.dataset.sure){u.dataset.sure=1;u.textContent='إلغاء التسجيل؟';setTimeout(()=>renderMeds(),4000);return}const id=u.dataset.undo;medLogs=medLogs.filter(l=>l.id!==id);db.doc('medLogs/'+id).delete();renderMeds();toast('أُلغي تسجيل الجرعة');return}
+  const c=e.target.closest('[data-med]');if(c){const m=meds.find(x=>x.id===c.dataset.med);if(m)viewMed(m)}
+});
+/* form */
+$('#mdFreq').innerHTML=[1,2,3,4,6].map(n=>`<label class="pill"><input type="radio" name="mfq" value="${n}"><span>${n===1?'مرة':n===2?'مرتين':N(n)+' مرات'}</span></label>`).join('');
+$('#mdDur').innerHTML=[[0,'مستمر'],[3,'٣ أيام'],[5,'٥ أيام'],[7,'٧ أيام'],[10,'١٠ أيام'],[14,'١٤ يومًا'],[30,'شهر'],[-1,'مدة أخرى']].map(([v,t])=>`<label class="pill"><input type="radio" name="mdu" value="${v}"><span>${t}</span></label>`).join('');
+const ordT=['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة'];
+function drawTimes(list){$('#mdTimes').innerHTML=list.map((t,i)=>`<div><label for="mdT${i}">${list.length===1?'الوقت':'المرة '+ordT[i+1]}</label><input class="in" type="time" id="mdT${i}" value="${t}" required></div>`).join('')}
+document.querySelectorAll('input[name=mfq]').forEach(r=>r.onchange=()=>{const cur=[...document.querySelectorAll('#mdTimes input')].map(i=>i.value);const n=+r.value;drawTimes(cur.length===n?cur:DEF_TIMES[n])});
+document.querySelectorAll('input[name=mdu]').forEach(r=>r.onchange=()=>{$('#mdDaysF').hidden=r.value!=='-1';if(r.value==='-1')$('#mdDays').focus()});
+function drawMdPv(){$('#mdPv').innerHTML=mdPh?`<div class="gph"><img src="${esc(mdPh.thumb)}" alt=""><button type="button" id="mdRm" aria-label="إزالة الصورة">×</button></div>`:'';$('#mdAdd').hidden=!!mdPh}
+$('#mdPv').onclick=e=>{if(e.target.closest('#mdRm')){mdPh=null;drawMdPv()}};
+$('#mdFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#mdErr').textContent='جارٍ تجهيز الصورة…';$('#mdSave').disabled=true;try{mdPh={file:f,thumb:await compress(f,480,0.72)};drawMdPv()}catch{toast('تعذّرت قراءة الصورة')}$('#mdErr').textContent='';$('#mdSave').disabled=false});
+function openMed(m){
+  if(!me){askWho(()=>openMed(m));return}
+  mdEdit=m||null;
+  $('#mdTitle').textContent=m?'تعديل الدواء':'إضافة دواء';
+  $('#mdName').value=m?m.name:'';$('#mdDose').value=m?m.dose||'':'';$('#mdNote').value=m?m.note||'':'';
+  const times=m?m.times:DEF_TIMES[1],n=times.length;
+  const fq=document.querySelector(`input[name=mfq][value="${n}"]`);if(fq)fq.checked=true;drawTimes(times);
+  const presetsD=[0,3,5,7,10,14,30],dv=m?(presetsD.includes(m.days||0)?(m.days||0):-1):0;
+  document.querySelector(`input[name=mdu][value="${dv}"]`).checked=true;$('#mdDaysF').hidden=dv!==-1;$('#mdDays').value=dv===-1?m.days:'';
+  $('#mdStart').value=dKey(m?m.start:Date.now());
+  mdPh=m&&m.photo?{id:m.photo,thumb:m.thumb||''}:null;drawMdPv();$('#mdFile').value='';
+  $('#mdErr').textContent='';$('#mdDel').hidden=!m;$('#mdDel').textContent='حذف';delete $('#mdDel').dataset.sure;
+  $('#mdSave').disabled=false;$('#mdSave').textContent='حفظ الدواء';
+  $('#medSheet').showModal();
+}
+$('#addMed').onclick=()=>openMed();
+$('#mdf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('#mdName').value.trim();if(!name){$('#mdErr').textContent='اكتبوا اسم الدواء.';return}
+  const times=[...document.querySelectorAll('#mdTimes input')].map(i=>i.value).filter(Boolean);
+  if(!times.length){$('#mdErr').textContent='حدّدوا وقت الدواء.';return}
+  if(new Set(times).size!==times.length){$('#mdErr').textContent='يوجد وقتان متطابقان، عدّلوا أحدهما.';return}
+  const dv=+document.querySelector('input[name=mdu]:checked').value;let days=dv;
+  if(dv===-1){days=parseInt($('#mdDays').value,10);if(!(days>=1&&days<=365)){$('#mdErr').textContent='اكتبوا عدد أيام العلاج (من ١ إلى ٣٦٥).';return}}
+  let start=dParse($('#mdStart').value);if(!isFinite(start))start=dayStart(Date.now());
+  if(!db){toast('قاعدة البيانات غير متصلة');return}
+  $('#mdSave').disabled=true;$('#mdSave').textContent='جارٍ الحفظ…';
+  const id=mdEdit?mdEdit.id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  let photo='',thumb='';
+  try{
+    if(mdPh&&mdPh.id){photo=mdPh.id;thumb=mdPh.thumb}
+    else if(mdPh){const full=await compress(mdPh.file,1600,0.82),pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await db.doc('photos/'+pid).set({data:full,med:id,at:Date.now()});photo=pid;thumb=mdPh.thumb}
+  }catch{$('#mdErr').textContent='تعذّر حفظ الصورة، حاولوا مرة أخرى.';$('#mdSave').disabled=false;$('#mdSave').textContent='حفظ الدواء';return}
+  if(mdEdit&&mdEdit.photo&&mdEdit.photo!==photo)db.doc('photos/'+mdEdit.photo).delete();
+  times.sort();
+  const o={id,name,dose:$('#mdDose').value.trim(),times,days,start,note:$('#mdNote').value.trim(),photo,thumb,stopped:mdEdit?!!mdEdit.stopped:false,stoppedAt:mdEdit?mdEdit.stoppedAt||0:0,by:mdEdit?mdEdit.by||me:me,created:mdEdit?mdEdit.created||Date.now():Date.now()};
+  if(mdEdit)o.editedBy=me;
+  meds=meds.filter(x=>x.id!==id).concat(o);renderMeds();
+  await db.doc('meds/'+id).set(o);
+  $('#medSheet').close();toast(mdEdit?'حُفظ التعديل':'أُضيف الدواء، وستصل تذكيرات مواعيده');
+});
+$('#mdDel').onclick=()=>{const b=$('#mdDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد حذف الدواء وسجلّه';return}
+  const m=mdEdit;$('#medSheet').close();if(m.photo)db.doc('photos/'+m.photo).delete();
+  for(const l of medLogs.filter(l=>l.med===m.id))db.doc('medLogs/'+l.id).delete();
+  db.doc('meds/'+m.id).delete();toast('حُذف الدواء')};
+function viewMed(m){
+  const old=medOld(m),logs=medLogs.filter(l=>l.med===m.id).sort((a,b)=>b.at-a.at);
+  $('#mvdBody').innerHTML=`${m.photo?`<img class="gview" id="mvdImg" src="${esc(m.thumb||'')}" alt="">`:`<div class="gbig" style="background:var(--bluebg);color:var(--blued)">${PILL_SVG}</div>`}
+  <div class="sh"><h3>${esc(m.name)}</h3><p class="sub" style="margin:2px 0 0">${esc(m.dose||'')}${m.dose?'، ':''}${freqTxt((m.times||[]).length)}</p>
+  <div class="chips" style="margin-top:8px">${(m.times||[]).map(t=>`<span>${fHM(t)}</span>`).join('')}</div>
+  <p class="sub" style="margin-top:8px">${medPeriod(m)}</p>
+  ${m.note?`<p style="white-space:pre-line;margin:8px 0 0">${esc(m.note)}</p>`:''}
+  <p class="sub" style="margin-top:8px">أضافه ${esc(m.by||'—')}</p>
+  <h4 style="margin:16px 0 0;font-size:16px">سجل الجرعات${logs.length?' ('+N(logs.length)+')':''}</h4>
+  ${logs.length?`<ul class="mlog">${logs.slice(0,30).map(l=>`<li>${fDay(l.at)}، الساعة ${fTime(l.at)}، ${esc(l.by)}</li>`).join('')}</ul>`:'<p class="sub" style="margin:4px 0 0">لم تُسجَّل أي جرعة بعد.</p>'}
+  <div class="acts2"><button class="btn" type="button" id="mvdEdit">تعديل</button>${old?'':'<button class="btn ghost del" type="button" id="mvdStop">إيقاف الدواء</button>'}<button class="btn ghost" type="button" data-close>إغلاق</button></div></div>`;
+  $('#medView').showModal();
+  $('#mvdEdit').onclick=()=>{$('#medView').close();openMed(m)};
+  const st=$('#mvdStop');if(st)st.onclick=async()=>{if(!st.dataset.sure){st.dataset.sure=1;st.textContent='تأكيد الإيقاف';return}
+    const o={...m,stopped:true,stoppedAt:Date.now()};meds=meds.map(x=>x.id===m.id?o:x);renderMeds();$('#medView').close();await db.doc('meds/'+m.id).set(o);toast('أُوقف الدواء ونُقل إلى الأدوية السابقة')};
+  if(m.photo)photo(m.photo).then(d=>{const im=$('#mvdImg');if(d&&im)im.src=d}).catch(()=>{});
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const u=e.data&&e.data.open;if(!u)return;const h=(u.split('#')[1]||'');if(h){location.hash=h;showTab(tabOf('#'+h))}});
+setInterval(()=>{if(!$('#vMeds').hidden&&!document.querySelector('[data-undo][data-sure]'))renderMeds()},60e3);
+
 /* monthly / yearly celebration */
 function partyNow(){
   const now=new Date(),b=new Date(BIRTH);if(now.getDate()!==b.getDate())return null;
@@ -985,8 +1180,8 @@ $('#promoLater').onclick=()=>$('#promo').close();
 /* notifications UI */
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-function getPrefs(){try{const p=JSON.parse(ls.get('nasser-push-prefs')||'null');if(p)return p}catch{}return{feed:/أم ناصر/.test(me||''),mem:true}}
-const prefsHTML=p=>`<label class="toggle" style="margin-bottom:8px;background:var(--card)"><input type="checkbox" id="pfFeed" ${p.feed?'checked':''}>تذكير الرضعة</label><label class="toggle" style="margin-bottom:10px;background:var(--card)"><input type="checkbox" id="pfMem" ${p.mem?'checked':''}>الذكريات والتعليقات</label>`;
+function getPrefs(){try{const p=JSON.parse(ls.get('nasser-push-prefs')||'null');if(p)return p}catch{}return{feed:/أم ناصر/.test(me||''),mem:true,meds:/أم ناصر/.test(me||'')}}
+const prefsHTML=p=>`<label class="toggle" style="margin-bottom:8px;background:var(--card)"><input type="checkbox" id="pfFeed" ${p.feed?'checked':''}>تذكير الرضعة</label><label class="toggle" style="margin-bottom:10px;background:var(--card)"><input type="checkbox" id="pfMem" ${p.mem?'checked':''}>الذكريات والتعليقات</label><label class="toggle" style="margin-bottom:10px;background:var(--card)"><input type="checkbox" id="pfMeds" ${p.meds?'checked':''}>تذكير الأدوية</label>`;
 async function drawNtf(){
   const el=$('#ntfBody');const id=ls.get('nasser-push');
   if(isIOS&&!standalone){el.innerHTML=`<ol><li>اضغطوا زر المشاركة في Safari (المربع والسهم).</li><li>اختاروا «إضافة إلى الشاشة الرئيسية».</li><li>افتحوا الموقع من أيقونة «ناصر» على الشاشة الرئيسية، ثم عودوا إلى هنا.</li></ol><p>تتطلب Apple ذلك لتصل الإشعارات إلى الآيفون.</p>`;return}
@@ -997,15 +1192,15 @@ async function drawNtf(){
   el.innerHTML=`<p>اختاروا ما يصل إلى هذا الجهاز:</p>${prefsHTML(p)}<button class="btn" type="button" id="ntfOn" style="width:100%">تفعيل الإشعارات على هذا الجهاز</button>`;
 }
 document.addEventListener('change',async e=>{
-  if(e.target.id!=='pfFeed'&&e.target.id!=='pfMem')return;
-  const p={feed:$('#pfFeed').checked,mem:$('#pfMem').checked};ls.set('nasser-push-prefs',JSON.stringify(p));
+  if(e.target.id!=='pfFeed'&&e.target.id!=='pfMem'&&e.target.id!=='pfMeds')return;
+  const p={feed:$('#pfFeed').checked,mem:$('#pfMem').checked,meds:$('#pfMeds').checked};ls.set('nasser-push-prefs',JSON.stringify(p));
   const id=ls.get('nasser-push');if(id&&window.nasserPush){try{await window.nasserPush.update(id,p);toast('حُفظ اختياركم')}catch{toast('تعذّر حفظ الاختيار')}}
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='ntfOn'){
     if(!me){askWho(()=>{});return}
-    const p={feed:$('#pfFeed').checked,mem:$('#pfMem').checked};ls.set('nasser-push-prefs',JSON.stringify(p));
+    const p={feed:$('#pfFeed').checked,mem:$('#pfMem').checked,meds:$('#pfMeds').checked};ls.set('nasser-push-prefs',JSON.stringify(p));
     b.disabled=true;b.textContent='جارٍ التفعيل…';
     try{const id=await window.nasserPush.enable(me,p);ls.set('nasser-push',id);toast('فُعّلت الإشعارات على هذا الجهاز')}
     catch(x){toast(x&&x.message==='denied'?'رُفض إذن الإشعارات. فعّلوه من إعدادات الجهاز ثم حاولوا مجددًا':'تعذّر تفعيل الإشعارات')}
@@ -1159,6 +1354,7 @@ addEventListener('dberr',()=>toast('تعذّر حفظ آخر تغيير، تحق
   db.doc('state/timer').onSnapshot(s=>{timer=s.exists?s.data():null;renderHero()},()=>{});
   if(location.hash==='#memories')memSub();
   if(location.hash==='#gifts')giftSub();
+  medSub();
   db.doc('state/settings').onSnapshot(s=>{if(s.exists)settings={interval:3,names:[],...s.data()};render()},()=>{});
 })();
 }

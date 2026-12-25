@@ -59,6 +59,10 @@ function enc(x) {
 
 const BIRTH = { y: 2026, m: 12, d: 15 };
 const ORD = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر", "السادس عشر", "السابع عشر", "الثامن عشر", "التاسع عشر", "العشرون"];
+export function riyadh(t) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
+  return { key: `${p.year}-${p.month}-${p.day}`, h: +p.hour, mi: +p.minute };
+}
 export function partyKey(now) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", hourCycle: "h23" }).formatToParts(new Date(now)).map(x => [x.type, +x.value]));
   if (p.day !== BIRTH.d || p.hour < 9) return null;
@@ -90,13 +94,13 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
   let devices = null;
   const loadDevices = async () => devices || (devices = await query({ from: [{ collectionId: "devices" }], limit: 300 }));
   const log = [];
-  async function send(title, body, filter, tag) {
+  async function send(title, body, filter, tag, link = SITE) {
     const devs = (await loadDevices()).filter(d => d.token && filter(d));
     let ok = 0;
     for (const d of devs) {
       const res = await fetchFn(`https://fcm.googleapis.com/v1/projects/${pid}/messages:send`, {
         method: "POST", headers: H,
-        body: JSON.stringify({ message: { token: d.token, webpush: { notification: { title, body, icon: SITE + "icon-192.png", badge: SITE + "icon-192.png", lang: "ar", dir: "rtl", tag, renotify: true }, fcm_options: { link: SITE } } } })
+        body: JSON.stringify({ message: { token: d.token, webpush: { notification: { title, body, icon: SITE + "icon-192.png", badge: SITE + "icon-192.png", lang: "ar", dir: "rtl", tag, renotify: true }, data: { url: link }, fcm_options: { link } } } })
       });
       if (res.ok) ok++;
       else {
@@ -147,6 +151,38 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
       }
     }
   }
+  /* medicine reminders: at each dose time, unless already given */
+  const rp = riyadh(now), today = rp.key, nowMin = rp.h * 60 + rp.mi;
+  let [sentDay, sentList] = (prevState.medSent || "").split("|");
+  let sent = new Set(sentDay === today && sentList ? sentList.split(",") : []);
+  const medsAll = await query({ from: [{ collectionId: "meds" }], limit: 300 });
+  const due = {};
+  for (const m of medsAll) {
+    if (m.stopped || !Array.isArray(m.times)) continue;
+    const startKey = riyadh(m.start).key, startDay = Date.parse(startKey + "T00:00:00Z"), todayDay = Date.parse(today + "T00:00:00Z");
+    if (todayDay < startDay) continue;
+    if (m.days > 0 && todayDay >= startDay + m.days * 864e5) continue;
+    for (const hm of m.times) {
+      const [h, mi] = hm.split(":").map(Number), slot = h * 60 + mi;
+      if (nowMin < slot || nowMin >= slot + 30) continue;
+      if (todayDay === startDay && m.created) { const c = riyadh(m.created); if (c.key === today && slot < c.h * 60 + c.mi - 30) continue; }
+      const k = m.id + "@" + hm.replace(":", "");
+      if (sent.has(k)) continue;
+      sent.add(k);
+      const lg = await getDoc("medLogs/" + m.id + "_" + today + "_" + hm.replace(":", ""));
+      if (lg) continue;
+      (due[hm] = due[hm] || []).push(m);
+    }
+  }
+  const wantsMeds = d => d.meds === true || (d.meds === undefined && d.feed === true);
+  for (const [hm, ms] of Object.entries(due)) {
+    const [h, mi] = hm.split(":").map(Number);
+    const tt = new Date(Date.UTC(2000, 0, 1, h, mi)).toLocaleTimeString(L, { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+    const list = ms.map(m => m.name + (m.dose ? ": " + m.dose : "")).join("، ");
+    await send("💊 حان موعد دواء نصوري", `${list}، الساعة ${tt}. سجّلوا الجرعة في الموقع بعد إعطائها.`, wantsMeds, "med-" + hm, SITE + "#meds");
+  }
+  const medSent = today + "|" + [...sent].join(",");
+
   /* monthly (until one year) and yearly birthday celebration, 9:00 Riyadh */
   let party = prevState.party || "";
   const pk = partyKey(now);
@@ -154,7 +190,7 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
     party = pk.key;
     await send(pk.title, pk.body, () => true, "party-" + pk.key);
   }
-  const next = { ...(r.state || {}), memAt, cmAt, party };
+  const next = { ...(r.state || {}), memAt, cmAt, party, medSent };
   if (JSON.stringify(next) !== JSON.stringify(prevState)) {
     const body = { fields: Object.fromEntries(Object.entries(next).map(([k, v]) => [k, enc(v)])) };
     const w = await fetchFn(`${base}/state/notify`, { method: "PATCH", headers: H, body: JSON.stringify(body) });
