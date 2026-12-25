@@ -216,7 +216,7 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
   }
   /* daily and Friday reminders to everyone */
   const dueR = dhikrDue(now, prevState.dhikr || "");
-  for (const d of dueR.send) await send(d.title, d.body, () => true, "dhikr-" + d.id);
+  for (const d of dueR.send) await send(d.title, d.body, x => x.dhikr !== false, "dhikr-" + d.id);
   const dhikr = dueR.state;
 
   const next = { ...(r.state || {}), memAt, cmAt, party, medSent, dhikr };

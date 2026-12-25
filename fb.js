@@ -52,7 +52,7 @@ if (!firebaseConfig.apiKey) {
       await navigator.serviceWorker.ready;
       const token = await getToken(m, { vapidKey, serviceWorkerRegistration: reg });
       const id = await hash(token);
-      await setDoc(doc(fs, "devices/" + id), { token, name: name || "—", at: Date.now(), ua: navigator.userAgent.slice(0, 120), feed: !!(prefs && prefs.feed), mem: !(prefs && prefs.mem === false), meds: !!(prefs && prefs.meds) });
+      await setDoc(doc(fs, "devices/" + id), { token, name: name || "—", at: Date.now(), ua: navigator.userAgent.slice(0, 120), feed: !!(prefs && prefs.feed), mem: !(prefs && prefs.mem === false), dhikr: !(prefs && prefs.dhikr === false) });
       return id;
     },
     update: async (id, prefs) => { await setDoc(doc(fs, "devices/" + id), prefs, { merge: true }); },
