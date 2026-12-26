@@ -7,7 +7,7 @@ on:
       mode:
         description: "auto للفحص العادي، test لإرسال إشعار تجريبي"
         type: choice
-        options: [auto, test]
+        options: [auto, test, status]
         default: test
 
 concurrency:
