@@ -64,6 +64,7 @@ export function riyadh(t) {
   return { key: `${d.getUTCFullYear()}-${z(d.getUTCMonth() + 1)}-${z(d.getUTCDate())}`, h: d.getUTCHours(), mi: d.getUTCMinutes(), dow: d.getUTCDay() };
 }
 export const DHIKR = [
+  { id: "test2", h: 15, m: 50, only: "خالة نجد", title: "☀️ تجربة تذكير الأذكار", body: "تذكير تجريبي ثانٍ للتأكد من وصول تذكيرات الأذكار 🤍" },
   { id: "am", h: 6, m: 0, title: "☀️ أذكار الصباح", body: "لا تنسوا أذكار الصباح، وادعوا لنصوري بالحفظ والبركة 🤍" },
   { id: "pm", h: 15, m: 0, title: "🌙 أذكار المساء", body: "لا تنسوا أذكار المساء، وادعوا لنصوري بالحفظ والعافية 🤍" },
   { id: "kahf", h: 14, m: 0, dow: 5, title: "📖 سورة الكهف", body: "لا تنسوا قراءة سورة الكهف في يوم الجمعة 🤍" },
@@ -113,21 +114,24 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
   let devices = null;
   const loadDevices = async () => devices || (devices = await query({ from: [{ collectionId: "devices" }], limit: 300 }));
   const log = [];
+  let lastSend = prevState.lastSend || "";
   async function send(title, body, filter, tag, link = SITE) {
     const devs = (await loadDevices()).filter(d => d.token && filter(d));
-    let ok = 0;
+    let ok = 0; const res_ = [];
     for (const d of devs) {
       const res = await fetchFn(`https://fcm.googleapis.com/v1/projects/${pid}/messages:send`, {
         method: "POST", headers: H,
         body: JSON.stringify({ message: { token: d.token, webpush: { notification: { title, body, icon: SITE + "icon-192.png", badge: SITE + "icon-192.png", lang: "ar", dir: "rtl", tag, renotify: true }, data: { url: link }, fcm_options: { link } } } })
       });
-      if (res.ok) ok++;
+      if (res.ok) { ok++; res_.push(d.name + ":ok"); }
       else {
         const txt = await res.text();
+        res_.push(d.name + ":" + res.status + ":" + (/"status":\s*"([A-Z_]+)"/.exec(txt) || [, ""])[1]);
         if (res.status === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(txt)) { await fetchFn(`${base}/devices/${d.id}`, { method: "DELETE", headers: H }); d.token = null; }
       }
     }
     log.push(`${tag}: ${ok}/${devs.length}`);
+    lastSend = `${tag} @${new Date(now).toISOString()} ${res_.join(", ")}`;
   }
   const wantsFeed = d => d.feed === true;
   const wantsMem = d => d.mem !== false;
@@ -142,7 +146,7 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
   const dueR = dhikrDue(now, prevState.dhikr || "");
   for (const d of dueR.send) { try { await send(d.title, d.body, x => x.dhikr !== false && (!d.only || x.name === d.only), "dhikr-" + d.id); } catch (e) { log.push("dhikr error " + e.message); } }
   const dhikr = dueR.state;
-  if (dhikr !== (prevState.dhikr || "")) { await patchState({ dhikr }); prevState.dhikr = dhikr; }
+  if (dhikr !== (prevState.dhikr || "")) { await patchState({ dhikr, lastSend }); prevState.dhikr = dhikr; prevState.lastSend = lastSend; }
   const guard = async (name, fn) => { try { await fn(); } catch (e) { log.push(name + " error " + e.message); console.log(name + " error", e.message); } };
 
   if (r.send === "soon") await send("اقترب موعد رضعة الشيخ ناصر", `الموعد المتوقع نحو الساعة ${t(r.due)}. آخر رضعة كانت الساعة ${t(last.at)} (${METH[last.method] || "رضعة"}).`, wantsFeed, "feed");
@@ -230,7 +234,7 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
     await guard("party", () => send(pk.title, pk.body, () => true, "party-" + pk.key));
   }
 
-  const next = { ...(r.state || {}), memAt, cmAt, party, medSent, dhikr };
+  const next = { ...(r.state || {}), memAt, cmAt, party, medSent, dhikr, lastSend };
   if (JSON.stringify(next) !== JSON.stringify(prevState)) {
     const body = { fields: Object.fromEntries(Object.entries(next).map(([k, v]) => [k, enc(v)])) };
     const w = await fetchFn(`${base}/state/notify`, { method: "PATCH", headers: H, body: JSON.stringify(body) });

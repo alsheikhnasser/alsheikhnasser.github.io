@@ -1184,6 +1184,10 @@ function viewMed(m){
     const o={...m,stopped:true,stoppedAt:Date.now()};meds=meds.map(x=>x.id===m.id?o:x);renderMeds();$('#medView').close();await db.doc('meds/'+m.id).set(o);toast('أُوقف الدواء ونُقل إلى الأدوية السابقة')};
   if(m.photo)photo(m.photo).then(d=>{const im=$('#mvdImg');if(d&&im)im.src=d}).catch(()=>{});
 }
+/* keep this phone's push token current (iOS can rotate it) */
+async function refreshPush(){const id=ls.get('nasser-push');if(!id||!window.nasserPush||!window.nasserPush.refresh||!me)return;const last=+ls.get('nasser-push-chk')||0;if(Date.now()-last<6*3600e3)return;
+  try{const nid=await window.nasserPush.refresh(id,me,getPrefs());ls.set('nasser-push-chk',String(Date.now()));if(nid&&nid!==id)ls.set('nasser-push',nid)}catch{}}
+setTimeout(refreshPush,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(refreshPush,2000)});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const u=e.data&&e.data.open;if(!u)return;const h=(u.split('#')[1]||'');if(h){location.hash=h;showTab(tabOf('#'+h))}});
 setInterval(()=>{if(!$('#vMeds').hidden&&!document.querySelector('[data-undo][data-sure]'))renderMeds()},60e3);
 

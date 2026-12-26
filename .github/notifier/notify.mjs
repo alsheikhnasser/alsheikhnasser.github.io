@@ -47,6 +47,7 @@ if (mode === "status") {
   const d = st.exists ? st.data() : {};
   console.log("state keys:", Object.keys(d).join(","));
   console.log("dhikr:", d.dhikr, "| party:", d.party, "| memAt:", d.memAt && new Date(d.memAt).toISOString());
+  console.log("lastSend:", d.lastSend);
   console.log("updated:", st.exists && st.updateTime && st.updateTime.toDate().toISOString());
   const devs = (await db.collection("devices").get()).docs.map(x => x.data());
   console.log("devices:", devs.length, devs.map(x => `${x.name}|token:${!!x.token}|feed:${x.feed}|mem:${x.mem}|dhikr:${x.dhikr}|at:${new Date(x.at).toISOString()}`).join(" ; "));

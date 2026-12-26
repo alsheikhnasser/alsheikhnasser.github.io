@@ -55,6 +55,18 @@ if (!firebaseConfig.apiKey) {
       await setDoc(doc(fs, "devices/" + id), { token, name: name || "—", at: Date.now(), ua: navigator.userAgent.slice(0, 120), feed: !!(prefs && prefs.feed), mem: !(prefs && prefs.mem === false), dhikr: !(prefs && prefs.dhikr === false) });
       return id;
     },
+    refresh: async (oldId, name, prefs) => {
+      if (!("Notification" in window) || Notification.permission !== "granted") return oldId;
+      const m = await getMsg(); if (!m) return oldId;
+      const reg = await navigator.serviceWorker.register("firebase-messaging-sw.js");
+      await navigator.serviceWorker.ready;
+      const token = await getToken(m, { vapidKey, serviceWorkerRegistration: reg });
+      const id = await hash(token);
+      const p = { token, name: name || "—", at: Date.now(), ua: navigator.userAgent.slice(0, 120), feed: !!(prefs && prefs.feed), mem: !(prefs && prefs.mem === false), dhikr: !(prefs && prefs.dhikr === false) };
+      await setDoc(doc(fs, "devices/" + id), p, { merge: true });
+      if (oldId && oldId !== id) await deleteDoc(doc(fs, "devices/" + oldId)).catch(() => {});
+      return id;
+    },
     update: async (id, prefs) => { await setDoc(doc(fs, "devices/" + id), prefs, { merge: true }); },
     disable: async id => {
       if (id) await deleteDoc(doc(fs, "devices/" + id)).catch(() => {});
