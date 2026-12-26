@@ -64,7 +64,6 @@ export function riyadh(t) {
   return { key: `${d.getUTCFullYear()}-${z(d.getUTCMonth() + 1)}-${z(d.getUTCDate())}`, h: d.getUTCHours(), mi: d.getUTCMinutes(), dow: d.getUTCDay() };
 }
 export const DHIKR = [
-  { id: "test2", h: 15, m: 50, only: "خالة نجد", title: "☀️ تجربة تذكير الأذكار", body: "تذكير تجريبي ثانٍ للتأكد من وصول تذكيرات الأذكار 🤍" },
   { id: "am", h: 6, m: 0, title: "☀️ أذكار الصباح", body: "لا تنسوا أذكار الصباح، وادعوا لنصوري بالحفظ والبركة 🤍" },
   { id: "pm", h: 15, m: 0, title: "🌙 أذكار المساء", body: "لا تنسوا أذكار المساء، وادعوا لنصوري بالحفظ والعافية 🤍" },
   { id: "kahf", h: 14, m: 0, dow: 5, title: "📖 سورة الكهف", body: "لا تنسوا قراءة سورة الكهف في يوم الجمعة 🤍" },
