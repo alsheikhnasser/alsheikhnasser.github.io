@@ -60,30 +60,31 @@ function enc(x) {
 const BIRTH = { y: 2026, m: 12, d: 15 };
 const ORD = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر", "السادس عشر", "السابع عشر", "الثامن عشر", "التاسع عشر", "العشرون"];
 export function riyadh(t) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
-  return { key: `${p.year}-${p.month}-${p.day}`, h: +p.hour, mi: +p.minute };
+  const d = new Date(t + 3 * 3600e3), z = n => String(n).padStart(2, "0");
+  return { key: `${d.getUTCFullYear()}-${z(d.getUTCMonth() + 1)}-${z(d.getUTCDate())}`, h: d.getUTCHours(), mi: d.getUTCMinutes(), dow: d.getUTCDay() };
 }
 export const DHIKR = [
+  { id: "test1", h: 12, m: 10, only: "خالة نجد", title: "☀️ تجربة تذكير الأذكار", body: "هذا تذكير تجريبي للتأكد من وصول تذكيرات الأذكار 🤍" },
   { id: "am", h: 6, m: 0, title: "☀️ أذكار الصباح", body: "لا تنسوا أذكار الصباح، وادعوا لنصوري بالحفظ والبركة 🤍" },
   { id: "pm", h: 15, m: 0, title: "🌙 أذكار المساء", body: "لا تنسوا أذكار المساء، وادعوا لنصوري بالحفظ والعافية 🤍" },
   { id: "kahf", h: 14, m: 0, dow: 5, title: "📖 سورة الكهف", body: "لا تنسوا قراءة سورة الكهف في يوم الجمعة 🤍" },
   { id: "jumaa", h: 17, m: 0, dow: 5, title: "🤲 آخر ساعة من يوم الجمعة", body: "لا تنسوا الدعاء في آخر ساعة من يوم الجمعة، فهي ساعة إجابة، ولا تنسوا نصوري من دعائكم 🤍" },
 ];
 export function dhikrDue(now, prev) {
-  const rp = riyadh(now), nowMin = rp.h * 60 + rp.mi, dow = new Date(rp.key + "T00:00:00Z").getUTCDay();
+  const rp = riyadh(now), nowMin = rp.h * 60 + rp.mi, dow = rp.dow;
   const [day, list] = (prev || "").split("|");
   const done = new Set(day === rp.key && list ? list.split(",") : []);
   const send = [];
   for (const d of DHIKR) {
     if (d.dow !== undefined && d.dow !== dow) continue;
     const slot = d.h * 60 + d.m;
-    if (nowMin < slot || nowMin >= slot + 30 || done.has(d.id)) continue;
+    if (nowMin < slot || nowMin >= slot + 60 || done.has(d.id)) continue;
     done.add(d.id); send.push(d);
   }
   return { send, state: rp.key + "|" + [...done].join(",") };
 }
 export function partyKey(now) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", hourCycle: "h23" }).formatToParts(new Date(now)).map(x => [x.type, +x.value]));
+  const r = riyadh(now), [yy, mm, dd] = r.key.split("-").map(Number), p = { year: yy, month: mm, day: dd, hour: r.h };
   if (p.day !== BIRTH.d || p.hour < 9) return null;
   const m = (p.year - BIRTH.y) * 12 + (p.month - BIRTH.m);
   if (m < 1) return null;
@@ -131,13 +132,26 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
   }
   const wantsFeed = d => d.feed === true;
   const wantsMem = d => d.mem !== false;
+  const patchState = async (obj) => {
+    const keys = Object.keys(obj);
+    const qs = keys.map(k => "updateMask.fieldPaths=" + k).join("&");
+    const w = await fetchFn(`${base}/state/notify?${qs}`, { method: "PATCH", headers: H, body: JSON.stringify({ fields: Object.fromEntries(keys.map(k => [k, enc(obj[k])])) }) });
+    if (!w.ok) throw new Error("write state " + w.status);
+  };
+
+  /* daily and Friday reminders to everyone: first, and saved at once so nothing later can block or repeat them */
+  const dueR = dhikrDue(now, prevState.dhikr || "");
+  for (const d of dueR.send) { try { await send(d.title, d.body, x => x.dhikr !== false && (!d.only || x.name === d.only), "dhikr-" + d.id); } catch (e) { log.push("dhikr error " + e.message); } }
+  const dhikr = dueR.state;
+  if (dhikr !== (prevState.dhikr || "")) { await patchState({ dhikr }); prevState.dhikr = dhikr; }
+  const guard = async (name, fn) => { try { await fn(); } catch (e) { log.push(name + " error " + e.message); console.log(name + " error", e.message); } };
 
   if (r.send === "soon") await send("اقترب موعد رضعة الشيخ ناصر", `الموعد المتوقع نحو الساعة ${t(r.due)}. آخر رضعة كانت الساعة ${t(last.at)} (${METH[last.method] || "رضعة"}).`, wantsFeed, "feed");
   else if (r.send === "late") await send("تأخرت رضعة الشيخ ناصر", `مضى على آخر رضعة ${dur(now - last.at)}، وكان موعدها المتوقع الساعة ${t(r.due)}. إن كان قد رضع فسجّلوا الرضعة في الموقع.`, wantsFeed, "feed");
 
   let memAt = prevState.memAt;
   if (!memAt) memAt = now;
-  else {
+  else await guard("memories", async () => {
     const fresh = await query({ from: [{ collectionId: "memories" }], where: { fieldFilter: { field: { fieldPath: "created" }, op: "GREATER_THAN", value: enc(memAt) } }, orderBy: [{ field: { fieldPath: "created" } }], limit: 20 });
     if (fresh.length) {
       memAt = Math.max(memAt, ...fresh.map(m => m.created));
@@ -146,11 +160,11 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
       if (fresh.length === 1) await send("ذكرى جديدة لنصوري", `«${fresh[0].title}»، من إضافة ${fresh[0].by || "أحد أفراد العائلة"}. افتحوا الموقع لمشاهدتها.`, filter, "memory");
       else await send("ذكريات جديدة لنصوري", `أُضيفت ${nf.format(fresh.length)} ذكريات جديدة، منها «${fresh[fresh.length - 1].title}». افتحوا الموقع لمشاهدتها.`, filter, "memory");
     }
-  }
+  });
   /* new comments: tell the memory's owner */
   let cmAt = prevState.cmAt;
   if (!cmAt) cmAt = now;
-  else {
+  else await guard("comments", async () => {
     const fresh = await query({ from: [{ collectionId: "memComments" }], where: { fieldFilter: { field: { fieldPath: "at" }, op: "GREATER_THAN", value: enc(cmAt) } }, orderBy: [{ field: { fieldPath: "at" } }], limit: 50 });
     if (fresh.length) {
       cmAt = Math.max(cmAt, ...fresh.map(c => c.at));
@@ -169,11 +183,12 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
         await send(cs.length === 1 ? "تعليق جديد على ذكراك" : "تعليقات جديدة على ذكراك", body, owner, "comment-" + mid);
       }
     }
-  }
+  });
   /* medicine reminders: at each dose time, and again 30 minutes later if still not recorded */
   const rp = riyadh(now), today = rp.key, nowMin = rp.h * 60 + rp.mi;
   const yesterday = riyadh(now - 864e5).key;
   const sent = new Set((prevState.medSent || "").split(",").filter(k => k && (k.startsWith(today) || k.startsWith(yesterday))));
+  await guard("meds", async () => {
   const medsAll = await query({ from: [{ collectionId: "meds" }], limit: 300 });
   const due = {}, late = {};
   for (const m of medsAll) {
@@ -205,6 +220,7 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
     await send("💊 حان موعد دواء نصوري", `${listOf(ms)}، الساعة ${tFmt(hm)}. سجّلوا الجرعة في الموقع بعد إعطائها.`, wantsFeed2, "med-" + hm, SITE + "#meds");
   for (const [hm, ms] of Object.entries(late))
     await send("⏰ لم تُسجَّل جرعة دواء نصوري", `${listOf(ms)}، كان موعده الساعة ${tFmt(hm)} ولم يُسجَّل بعد. إن أُعطي فسجّلوه في الموقع.`, wantsFeed2, "med-" + hm, SITE + "#meds");
+  });
   const medSent = [...sent].join(",");
 
   /* monthly (until one year) and yearly birthday celebration, 9:00 Riyadh */
@@ -212,12 +228,8 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
   const pk = partyKey(now);
   if (pk && pk.key !== party) {
     party = pk.key;
-    await send(pk.title, pk.body, () => true, "party-" + pk.key);
+    await guard("party", () => send(pk.title, pk.body, () => true, "party-" + pk.key));
   }
-  /* daily and Friday reminders to everyone */
-  const dueR = dhikrDue(now, prevState.dhikr || "");
-  for (const d of dueR.send) await send(d.title, d.body, x => x.dhikr !== false, "dhikr-" + d.id);
-  const dhikr = dueR.state;
 
   const next = { ...(r.state || {}), memAt, cmAt, party, medSent, dhikr };
   if (JSON.stringify(next) !== JSON.stringify(prevState)) {

@@ -5,3 +5,6 @@ workers_dev = false
 
 [triggers]
 crons = ["* * * * *"]
+
+[observability]
+enabled = true
