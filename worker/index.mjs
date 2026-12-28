@@ -110,7 +110,7 @@ export function vaxDue(now, prev) {
       done.add(k);
       const dd = new Date(due).toLocaleDateString(L, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
       send.push({ id, k, title: off === 7 ? "💉 تطعيم نصوري بعد أسبوع" : "💉 تطعيم نصوري بعد يومين",
-        body: off === 7 ? `تطعيمات ${t} موعدها ${dd}: ${list}. احجزوا الموعد في المركز الصحي.` : `تطعيمات ${t} موعدها ${dd}. لا تنسوا الموعد، وسجّلوها في الموقع بعد إعطائها.` });
+        body: off === 7 ? `تطعيمات ${t} يوم ${dd}، احجزوا الموعد 🤍` : `تطعيمات ${t} يوم ${dd} 🤍` });
     }
   }
   return { send, state: [...done].join(",") };

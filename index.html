@@ -461,7 +461,7 @@ dialog:focus{outline:none}
     <div id="vaxNext"></div>
     <div id="vaxList"><div class="list"><div class="empty">جارٍ التحميل…</div></div></div>
     <details id="vaxLaterBox" style="margin-top:14px"><summary class="vsum">التطعيمات بعد عمر سنتين</summary><div id="vaxLater" style="margin-top:12px"></div></details>
-    <p class="vsrc">المصدر: جدول التطعيمات الأساسية في المملكة، وزارة الصحة (نشرة هيئة الغذاء والدواء، أغسطس ٢٠٢٢). المواعيد تقريبية بحسب عمر نصوري، والموعد الدقيق يحدّده المركز الصحي.</p>
+    <p class="vsrc">المواعيد تقريبية، والموعد الدقيق من المركز الصحي.</p>
   </section>
   <section id="hMeds" hidden>
   <div class="memtop" style="margin-top:14px">
@@ -1330,7 +1330,7 @@ const PROMOS=[
  {key:'nasser-promo-gifts-2',h:'هدايا نصوري',p:'من جابته هدية لنصوري؟ الحين تقدرون تحفظونها بموقعه عشان يوجب العرب لا كبر 🤍',go:'جرّبوا الخاصية',ic:null,run:()=>{location.hash='gifts';showTab('gift');openGift()}},
  {key:'nasser-promo-meds-1',h:'أدوية نصوري',p:'إذا كان لنصوري دواء، أضيفوه في قسم «الأدوية» مع وقته وكميته ومدته، ويصلكم تذكير في موعد كل جرعة، وتذكير ثانٍ إذا مرّت نصف ساعة دون تسجيلها. وإذا انتهت مدة العلاج انتقل وحده إلى الأدوية السابقة وتوقفت تذكيراته.',go:'أضيفوا دواءً',ic:PILL_SVG,run:()=>{location.hash='meds';showTab('meds');setHealth('meds');openMed()}},
  {key:'nasser-promo-dhikr-1',h:'تذكير الأذكار',p:'تذكير للأذكار اليومية 🤍',go:'إعدادات الإشعارات',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',run:()=>{$('#setBtn').click()}},
- {key:'nasser-promo-vax-1',h:'تطعيمات نصوري',p:'جدول تطعيمات نصوري بحسب وزارة الصحة صار في قسم «الصحة»، مع موعد كل تطعيم وتسجيله عند إعطائه. ويمكنكم تفعيل «تذكير التطعيمات» من الإعدادات ليصلكم تذكير قبل كل موعد.',go:'عرض التطعيمات',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.5 8.5a2.1 2.1 0 0 1-3 0l-2-2a2.1 2.1 0 0 1 0-3L14 4M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',run:()=>{location.hash='vax';showTab('meds');setHealth('vax')}}
+ {key:'nasser-promo-vax-1',h:'تطعيمات نصوري',p:'الحين نقدر نسجل ونتابع تطعيمات نصوري 🤍',go:'عرض التطعيمات',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.5 8.5a2.1 2.1 0 0 1-3 0l-2-2a2.1 2.1 0 0 1 0-3L14 4M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',run:()=>{location.hash='vax';showTab('meds');setHealth('vax')}}
 ];
 function maybePromo(){
   if(promoDone||!me)return;
