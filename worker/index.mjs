@@ -202,6 +202,19 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
       else await send("ذكريات جديدة لنصوري", `أُضيفت ${nf.format(fresh.length)} ذكريات جديدة، منها «${fresh[fresh.length - 1].title}». افتحوا الموقع لمشاهدتها.`, filter, "memory");
     }
   });
+  /* a vaccination was recorded: tell the family */
+  let vaxAt = prevState.vaxAt;
+  if (!vaxAt) vaxAt = now;
+  else await guard("vax-done", async () => {
+    const fresh = await query({ from: [{ collectionId: "vax" }], where: { fieldFilter: { field: { fieldPath: "created" }, op: "GREATER_THAN", value: enc(vaxAt) } }, orderBy: [{ field: { fieldPath: "created" } }], limit: 10 });
+    if (fresh.length) {
+      vaxAt = Math.max(vaxAt, ...fresh.map(v => v.created));
+      for (const v of fresh) {
+        const t = (VAX.find(x => x[0] === v.id) || [, , "عند الولادة"])[2];
+        await send("نصوري أخذ تطعيمات " + t + " 🤍", "الله يحفظه، قولوا له سلامته", d => wantsMem(d) && d.id !== v.byPush, "vax-done", SITE + "#vax");
+      }
+    }
+  });
   /* new comments: tell the memory's owner */
   let cmAt = prevState.cmAt;
   if (!cmAt) cmAt = now;
@@ -272,7 +285,7 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
     await guard("party", () => send(pk.title, pk.body, () => true, "party-" + pk.key));
   }
 
-  const next = { ...(r.state || {}), memAt, cmAt, party, medSent, dhikr, lastSend, vaxSent: prevState.vaxSent || "" };
+  const next = { ...(r.state || {}), memAt, cmAt, party, medSent, dhikr, lastSend, vaxSent: prevState.vaxSent || "", vaxAt };
   if (JSON.stringify(next) !== JSON.stringify(prevState)) {
     const body = { fields: Object.fromEntries(Object.entries(next).map(([k, v]) => [k, enc(v)])) };
     const w = await fetchFn(`${base}/state/notify`, { method: "PATCH", headers: H, body: JSON.stringify(body) });
