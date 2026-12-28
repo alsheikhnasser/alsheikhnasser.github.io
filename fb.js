@@ -52,7 +52,7 @@ if (!firebaseConfig.apiKey) {
       await navigator.serviceWorker.ready;
       const token = await getToken(m, { vapidKey, serviceWorkerRegistration: reg });
       const id = await hash(token);
-      await setDoc(doc(fs, "devices/" + id), { token, name: name || "—", at: Date.now(), ua: navigator.userAgent.slice(0, 120), feed: !!(prefs && prefs.feed), mem: !(prefs && prefs.mem === false), dhikr: !(prefs && prefs.dhikr === false) });
+      await setDoc(doc(fs, "devices/" + id), { token, name: name || "—", at: Date.now(), ua: navigator.userAgent.slice(0, 120), feed: !!(prefs && prefs.feed), mem: !(prefs && prefs.mem === false), dhikr: !(prefs && prefs.dhikr === false), vax: !!(prefs && prefs.vax) });
       return id;
     },
     refresh: async (oldId, name, prefs) => {
@@ -62,7 +62,7 @@ if (!firebaseConfig.apiKey) {
       await navigator.serviceWorker.ready;
       const token = await getToken(m, { vapidKey, serviceWorkerRegistration: reg });
       const id = await hash(token);
-      const p = { token, name: name || "—", at: Date.now(), ua: navigator.userAgent.slice(0, 120), feed: !!(prefs && prefs.feed), mem: !(prefs && prefs.mem === false), dhikr: !(prefs && prefs.dhikr === false) };
+      const p = { token, name: name || "—", at: Date.now(), ua: navigator.userAgent.slice(0, 120), feed: !!(prefs && prefs.feed), mem: !(prefs && prefs.mem === false), dhikr: !(prefs && prefs.dhikr === false), vax: !!(prefs && prefs.vax) };
       await setDoc(doc(fs, "devices/" + id), p, { merge: true });
       if (oldId && oldId !== id) await deleteDoc(doc(fs, "devices/" + oldId)).catch(() => {});
       return id;

@@ -82,6 +82,39 @@ export function dhikrDue(now, prev) {
   }
   return { send, state: rp.key + "|" + [...done].join(",") };
 }
+export const VAX = [
+  ["m2", 2, "عمر شهرين", "شلل الأطفال المعطّل، الثلاثي البكتيري، التهاب الكبد (ب)، المستدمية النزلية، المكورات الرئوية، الروتا"],
+  ["m4", 4, "عمر ٤ أشهر", "شلل الأطفال المعطّل، الثلاثي البكتيري، التهاب الكبد (ب)، المستدمية النزلية، المكورات الرئوية، الروتا"],
+  ["m6", 6, "عمر ٦ أشهر", "شلل الأطفال المعطّل والفموي، الثلاثي البكتيري، التهاب الكبد (ب)، المستدمية النزلية، المكورات الرئوية، الروتا، السل"],
+  ["m9", 9, "عمر ٩ أشهر", "الحصبة، الحمى الشوكية الرباعي"],
+  ["m12", 12, "عمر سنة", "شلل الأطفال الفموي، الثلاثي الفيروسي، المكورات الرئوية، الحمى الشوكية الرباعي"],
+  ["m18", 18, "عمر ١٨ شهرًا", "شلل الأطفال الفموي، الثلاثي البكتيري، المستدمية النزلية، الثلاثي الفيروسي، الجديري المائي، التهاب الكبد (أ)"],
+  ["m24", 24, "عمر سنتين", "التهاب الكبد (أ)"],
+  ["y4", 48, "دخول المدرسة", "شلل الأطفال الفموي، الثلاثي البكتيري، الثلاثي الفيروسي، الجديري المائي"],
+  ["y11", 132, "عمر ١١ سنة", "الثلاثي البكتيري"],
+  ["y18", 216, "عمر ١٨ سنة", "الحمى الشوكية الرباعي"],
+];
+/* which vaccination reminders are due now: 7 and 2 days before, from 9:00 Riyadh */
+export function vaxDue(now, prev) {
+  const rp = riyadh(now);
+  if (rp.h < 9) return { send: [], state: prev || "" };
+  const today = Date.parse(rp.key + "T00:00:00Z");
+  const done = new Set((prev || "").split(",").filter(Boolean));
+  const send = [];
+  for (const [id, m, t, list] of VAX) {
+    const due = Date.UTC(BIRTH.y, BIRTH.m - 1 + m, BIRTH.d);
+    for (const off of [7, 2]) {
+      if (due - off * 864e5 !== today) continue;
+      const k = id + "@" + off;
+      if (done.has(k)) continue;
+      done.add(k);
+      const dd = new Date(due).toLocaleDateString(L, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+      send.push({ id, k, title: off === 7 ? "💉 تطعيم نصوري بعد أسبوع" : "💉 تطعيم نصوري بعد يومين",
+        body: off === 7 ? `تطعيمات ${t} موعدها ${dd}: ${list}. احجزوا الموعد في المركز الصحي.` : `تطعيمات ${t} موعدها ${dd}. لا تنسوا الموعد، وسجّلوها في الموقع بعد إعطائها.` });
+    }
+  }
+  return { send, state: [...done].join(",") };
+}
 export function partyKey(now) {
   const r = riyadh(now), [yy, mm, dd] = r.key.split("-").map(Number), p = { year: yy, month: mm, day: dd, hour: r.h };
   if (p.day !== BIRTH.d || p.hour < 9) return null;
@@ -146,6 +179,12 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
   for (const d of dueR.send) { try { await send(d.title, d.body, x => x.dhikr !== false && (!d.only || x.name === d.only), "dhikr-" + d.id); } catch (e) { log.push("dhikr error " + e.message); } }
   const dhikr = dueR.state;
   if (dhikr !== (prevState.dhikr || "")) { await patchState({ dhikr, lastSend }); prevState.dhikr = dhikr; prevState.lastSend = lastSend; }
+  /* vaccination reminders, to phones that turned them on, unless already recorded */
+  const vx = vaxDue(now, prevState.vaxSent || "");
+  if (vx.state !== (prevState.vaxSent || "")) {
+    for (const d of vx.send) { try { if (!(await getDoc("vax/" + d.id))) await send(d.title, d.body, x => x.vax === true, "vax-" + d.id, SITE + "#vax"); } catch (e) { log.push("vax error " + e.message); } }
+    await patchState({ vaxSent: vx.state, lastSend }); prevState.vaxSent = vx.state; prevState.lastSend = lastSend;
+  }
   const guard = async (name, fn) => { try { await fn(); } catch (e) { log.push(name + " error " + e.message); console.log(name + " error", e.message); } };
 
   if (r.send === "soon") await send("اقترب موعد رضعة الشيخ ناصر", `الموعد المتوقع نحو الساعة ${t(r.due)}. آخر رضعة كانت الساعة ${t(last.at)} (${METH[last.method] || "رضعة"}).`, wantsFeed, "feed");
@@ -233,7 +272,7 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
     await guard("party", () => send(pk.title, pk.body, () => true, "party-" + pk.key));
   }
 
-  const next = { ...(r.state || {}), memAt, cmAt, party, medSent, dhikr, lastSend };
+  const next = { ...(r.state || {}), memAt, cmAt, party, medSent, dhikr, lastSend, vaxSent: prevState.vaxSent || "" };
   if (JSON.stringify(next) !== JSON.stringify(prevState)) {
     const body = { fields: Object.fromEntries(Object.entries(next).map(([k, v]) => [k, enc(v)])) };
     const w = await fetchFn(`${base}/state/notify`, { method: "PATCH", headers: H, body: JSON.stringify(body) });
