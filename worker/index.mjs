@@ -95,14 +95,15 @@ export const VAX = [
   ["y18", 216, "عمر ١٨ سنة", "الحمى الشوكية الرباعي"],
 ];
 /* which vaccination reminders are due now: 7 and 2 days before, from 9:00 Riyadh */
-export function vaxDue(now, prev) {
+export function vaxDue(now, prev, extra = []) {
   const rp = riyadh(now);
   if (rp.h < 9) return { send: [], state: prev || "" };
   const today = Date.parse(rp.key + "T00:00:00Z");
   const done = new Set((prev || "").split(",").filter(Boolean));
   const send = [];
-  for (const [id, m, t, list] of VAX) {
-    const due = Date.UTC(BIRTH.y, BIRTH.m - 1 + m, BIRTH.d);
+  const items = VAX.map(([id, m, t]) => [id, Date.UTC(BIRTH.y, BIRTH.m - 1 + m, BIRTH.d), "تطعيمات " + t])
+    .concat(extra.map(c => [c.id, Date.parse(riyadh(c.at).key + "T00:00:00Z"), "تطعيم " + c.name]));
+  for (const [id, due, t] of items) {
     for (const off of [7, 2]) {
       if (due - off * 864e5 !== today) continue;
       const k = id + "@" + off;
@@ -110,7 +111,7 @@ export function vaxDue(now, prev) {
       done.add(k);
       const dd = new Date(due).toLocaleDateString(L, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
       send.push({ id, k, title: off === 7 ? "💉 تطعيم نصوري بعد أسبوع" : "💉 تطعيم نصوري بعد يومين",
-        body: off === 7 ? `تطعيمات ${t} يوم ${dd}، احجزوا الموعد 🤍` : `تطعيمات ${t} يوم ${dd} 🤍` });
+        body: off === 7 ? `${t} يوم ${dd}، احجزوا الموعد 🤍` : `${t} يوم ${dd} 🤍` });
     }
   }
   return { send, state: [...done].join(",") };
@@ -180,9 +181,11 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
   const dhikr = dueR.state;
   if (dhikr !== (prevState.dhikr || "")) { await patchState({ dhikr, lastSend }); prevState.dhikr = dhikr; prevState.lastSend = lastSend; }
   /* vaccination reminders, to phones that turned them on, unless already recorded */
-  const vx = vaxDue(now, prevState.vaxSent || "");
+  let planned = [];
+  try { planned = await query({ from: [{ collectionId: "vax" }], where: { fieldFilter: { field: { fieldPath: "planned" }, op: "EQUAL", value: { booleanValue: true } } }, limit: 50 }); } catch (e) { log.push("vax planned " + e.message); }
+  const vx = vaxDue(now, prevState.vaxSent || "", planned.filter(c => c.custom && c.at));
   if (vx.state !== (prevState.vaxSent || "")) {
-    for (const d of vx.send) { try { if (!(await getDoc("vax/" + d.id))) await send(d.title, d.body, x => x.vax === true, "vax-" + d.id, SITE + "#vax"); } catch (e) { log.push("vax error " + e.message); } }
+    for (const d of vx.send) { try { const doc = await getDoc("vax/" + d.id); if (!doc || doc.planned) await send(d.title, d.body, x => x.vax === true, "vax-" + d.id, SITE + "#vax"); } catch (e) { log.push("vax error " + e.message); } }
     await patchState({ vaxSent: vx.state, lastSend }); prevState.vaxSent = vx.state; prevState.lastSend = lastSend;
   }
   const guard = async (name, fn) => { try { await fn(); } catch (e) { log.push(name + " error " + e.message); console.log(name + " error", e.message); } };
@@ -210,8 +213,9 @@ export async function run(env, fetchFn = fetch, now = Date.now()) {
     if (fresh.length) {
       vaxAt = Math.max(vaxAt, ...fresh.map(v => v.created));
       for (const v of fresh) {
-        const t = (VAX.find(x => x[0] === v.id) || [, , "عند الولادة"])[2];
-        await send("نصوري أخذ تطعيمات " + t + " 🤍", "الله يحفظه، قولوا له سلامته", d => wantsMem(d) && d.id !== v.byPush, "vax-done", SITE + "#vax");
+        if (v.planned) continue;
+        const t = v.custom ? "تطعيم " + v.name : "تطعيمات " + (VAX.find(x => x[0] === v.id) || [, , "عند الولادة"])[2];
+        await send("نصوري أخذ " + t + " 🤍", "الله يحفظه، قولوا له سلامته", d => wantsMem(d) && d.id !== v.byPush, "vax-done", SITE + "#vax");
       }
     }
   });

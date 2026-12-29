@@ -317,7 +317,10 @@ dialog:focus{outline:none}
 .vax.done{opacity:.9}.vax.done .vchips span{background:#dfeedd;color:#2f6b3a}
 .vsum{font-weight:700;font-size:17px;cursor:pointer;min-height:44px;display:flex;align-items:center}
 .vsrc{margin:18px 2px 0;font-size:12.5px;color:var(--mute);line-height:1.6}
-.vh2{margin:26px 0 0;font-size:22px}
+.vh2{margin:0;font-size:22px}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:26px}
+.vaddb{min-height:44px;padding:0 14px;font-size:14.5px;flex:none}
+.vcus{font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--bluebg);color:var(--blued);margin-inline-start:6px;vertical-align:middle}
 .vfil{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;display:grid;gap:8px}
 .vlbl{margin:14px 2px 6px;font-size:14px;font-weight:700;color:var(--mute)}
 .vkind{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -16px;padding-inline:16px;scrollbar-width:none;-webkit-mask:linear-gradient(to left,#000 92%,transparent)}
@@ -498,7 +501,7 @@ dialog:focus{outline:none}
   <section id="hVax">
     <div id="vaxNext"><div class="list" style="margin-top:16px"><div class="empty">جارٍ التحميل…</div></div></div>
     <div id="vaxProg"></div>
-    <h2 class="vh2">جدول التطعيمات</h2>
+    <div class="vhead"><h2 class="vh2">جدول التطعيمات</h2><button type="button" class="btn soft vaddb" id="vaxAddB">＋ إضافة تطعيم</button></div>
     <div class="seg vfil" id="vaxFil" role="tablist" aria-label="الحالة">
       <label class="pill"><input type="radio" name="vf" value="all" checked><span>الكل</span></label>
       <label class="pill"><input type="radio" name="vf" value="up"><span id="vfUp">القادمة</span></label>
@@ -626,11 +629,15 @@ dialog:focus{outline:none}
 
 <dialog id="vaxSheet"><form class="sh" id="vxf" novalidate>
   <h3 id="vxT"></h3><p class="sub" id="vxS"></p>
-  <div class="fld"><label for="vxAt">تاريخ التطعيم</label><input class="in" type="date" id="vxAt"></div>
-  <div class="fld"><label>كيف كان نصوري بعدها؟ <span class="opt">(اختياري)</span></label><div class="vfeel" id="vxFeel"></div></div>
+  <div class="fld" id="vxNameF"><label for="vxName">اسم التطعيم</label><input class="in" id="vxName" maxlength="60" placeholder="مثلًا: الإنفلونزا الموسمية"></div>
+  <div class="fld" id="vxModeF"><label>الحالة</label><div class="seg pgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <label class="pill"><input type="radio" name="vxm" value="done" checked><span>أُعطي</span></label>
+    <label class="pill"><input type="radio" name="vxm" value="plan"><span>موعد قادم</span></label></div></div>
+  <div class="fld"><label for="vxAt" id="vxAtL">تاريخ التطعيم</label><input class="in" type="date" id="vxAt"></div>
+  <div class="fld" id="vxFeelF"><label>كيف كان نصوري بعدها؟ <span class="opt">(اختياري)</span></label><div class="vfeel" id="vxFeel"></div></div>
   <div class="fld"><label for="vxPlace">المركز الصحي <span class="opt">(اختياري)</span></label><div class="when" id="vxPlaceQ" hidden></div><input class="in" id="vxPlace" maxlength="60" placeholder="اسم المركز أو المستشفى"></div>
   <div class="fld"><label for="vxNote">ملاحظة <span class="opt">(اختياري)</span></label><textarea class="in" id="vxNote" maxlength="400" placeholder="اكتبوا ما تحبون عن يوم التطعيم…"></textarea></div>
-  <div class="fld"><label class="addph" id="vxAdd"><input type="file" id="vxFile" accept="image/*">إضافة صورة <span class="opt">(لنصوري أو لكرت التطعيم)</span></label><div id="vxPv"></div></div>
+  <div class="fld" id="vxPhF"><label class="addph" id="vxAdd"><input type="file" id="vxFile" accept="image/*">إضافة صورة <span class="opt">(لنصوري أو لكرت التطعيم)</span></label><div id="vxPv"></div></div>
   <p class="err" id="vxErr" role="alert"></p>
   <div class="acts2"><button class="btn" type="submit" id="vxSave">حفظ</button><button class="btn ghost del" type="button" id="vxDel" hidden>إلغاء التسجيل</button><button class="btn ghost" type="button" data-close>إغلاق</button></div>
 </form></dialog>
@@ -1313,46 +1320,56 @@ const VAX=[
  {id:'y11',m:132,t:'عمر ١١ سنة',v:['الثلاثي البكتيري'],later:true},
  {id:'y18',m:216,t:'عمر ١٨ سنة',v:['الحمى الشوكية الرباعي'],later:true},
 ];
-let vaxDone={},vaxReady=false,vaxSubbed=false,vxCur=null,vxPh=null,vxFeelSel=new Set(),vaxFil='all';
+let vaxDone={},vaxDocs={},vaxCustom=[],vaxReady=false,vaxSubbed=false,vxCur=null,vxPh=null,vxFeelSel=new Set(),vaxFil='all';
 const VFEEL=['هادئ 😌','بكى قليلًا 😢','حرارة خفيفة 🌡️','نعسان 😴','تورّم مكان الإبرة','متضايق 😣'];
-const vaxDue=x=>{const b=new Date(BIRTH);return new Date(b.getFullYear(),b.getMonth()+x.m,b.getDate()).getTime()};
+const vaxDue=x=>{if(x.custom)return x.due;const b=new Date(BIRTH);return new Date(b.getFullYear(),b.getMonth()+x.m,b.getDate()).getTime()};
 const daysTo=t=>Math.round((dayStart(t)-dayStart(Date.now()))/864e5);
 const inDays=n=>n===0?'اليوم':n===1?'غدًا':n===2?'بعد يومين':n<=10?'بعد '+N(n)+' أيام':n<60?'بعد '+N(n)+' يومًا':'بعد '+(Math.round(n/30)<=10?N(Math.round(n/30))+' أشهر':N(Math.round(n/30))+' شهرًا');
 const agoDays=n=>n===1?'يوم':n===2?'يومين':n<=10?N(n)+' أيام':N(n)+' يومًا';
 const namesTxt=a=>a.length<=2?a.join(' و'):a.slice(0,2).join('، ')+' و'+N(a.length-2)+' غيرهم';
 function vaxSub(){if(vaxSubbed||!db)return;vaxSubbed=true;
-  db.collection('vax').onSnapshot(s=>{vaxDone={};s.docs.forEach(d=>{const x=d.data();vaxDone[x.id||d.id]=x});vaxReady=true;renderVax();if($('#vaxView').open&&vxCur)drawVaxView()},()=>{$('#vaxList').innerHTML='<div class="list"><div class="empty"><b>تعذّر تحميل التطعيمات</b>أعيدوا فتح الصفحة.</div></div>'})}
-const vaxNextOf=()=>VAX.find(x=>!vaxDone[x.id]&&x.id!=='birth'&&!x.later)||VAX.find(x=>!vaxDone[x.id]&&x.later);
+  db.collection('vax').onSnapshot(s=>{vaxDocs={};s.docs.forEach(d=>{const x=d.data();vaxDocs[x.id||d.id]=x});buildVax();vaxReady=true;renderVax();if($('#vaxView').open&&vxCur)drawVaxView()},()=>{$('#vaxList').innerHTML='<div class="list"><div class="empty"><b>تعذّر تحميل التطعيمات</b>أعيدوا فتح الصفحة.</div></div>'})}
+function buildVax(){vaxDone={};vaxCustom=[];
+  for(const [id,d] of Object.entries(vaxDocs)){
+    if(d.custom){vaxCustom.push({id,t:d.name||'تطعيم',v:[d.name||'تطعيم'],m:Math.max(0,(d.at-BIRTH)/(30.44*864e5)),custom:true,due:d.at,later:false});if(!d.planned)vaxDone[id]=d}
+    else vaxDone[id]=d}
+  vaxCustom.sort((a,b)=>a.due-b.due)}
+const vaxItems=()=>[...VAX,...vaxCustom].sort((a,b)=>vaxDue(a)-vaxDue(b));
+function vaxNextOf(){const s=VAX.find(x=>!vaxDone[x.id]&&x.id!=='birth'&&!x.later)||VAX.find(x=>!vaxDone[x.id]&&x.later);
+  const c=vaxCustom.find(x=>!vaxDone[x.id]);return c&&(!s||c.due<vaxDue(s))?c:s}
 function vaxState(x){if(vaxDone[x.id])return{k:'ok',l:'تمّ'};const n=daysTo(vaxDue(x));
   if(x.id==='birth')return{k:'',l:'لم يُسجَّل'};if(n<0)return{k:'late',l:'متأخر '+agoDays(-n)};if(n<=14)return{k:'soon',l:inDays(n)};return{k:'',l:inDays(n)}}
 function hugRow(x){const d=vaxDone[x.id],h=(d&&d.hugs)||[],mine=h.includes(me);
   return`<div class="vbot"><button type="button" class="vhug" data-hug="${x.id}" aria-pressed="${mine}">🤍 سلامته${h.length?` <b>${N(h.length)}</b>`:''}</button><span class="vhugn">${h.length?esc(namesTxt(h)):''}</span></div>`}
-const VKINDS=[...new Set(VAX.flatMap(x=>x.v))];let vaxKind='';
+let vaxKind='';const vKinds=()=>[...new Set([...VAX,...vaxCustom].flatMap(x=>x.v))];
 const CHEV='<svg class="vchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 function vaxRow(x,next,open){const d=vaxDone[x.id],st=vaxState(x),isNext=x===next,n=daysTo(vaxDue(x));
-  const k=vaxKind,doses=k?VAX.filter(v=>v.v.includes(k)):[],di=k?doses.indexOf(x)+1:0;
-  const dot=d?'<span class="vdot ok">✓</span>':`<span class="vdot ${isNext?'next':st.k==='late'?'late':''}">${N(VAX.filter(v=>!v.later).indexOf(x)+1||'')}</span>`;
-  const sub=k?`الجرعة ${N(di)} من ${N(doses.length)} · `+(d?'أُعطي '+fDate(d.at):fDate(vaxDue(x))):(d?'أُعطي '+fDate(d.at):(x.id==='birth'?'لم يُسجَّل بعد':fDate(vaxDue(x))))+` · ${N(x.v.length)} ${x.v.length>2&&x.v.length<11?'لقاحات':'لقاح'}`;
-  let body=`<div class="vchips">${x.v.map(v=>`<span class="${v===k?'hit':''}">${v}</span>`).join('')}</div>`;
+  const k=vaxKind,doses=k?vaxItems().filter(v=>v.v.includes(k)):[],di=k?doses.indexOf(x)+1:0;
+  const dot=d?'<span class="vdot ok">✓</span>':`<span class="vdot ${isNext?'next':st.k==='late'?'late':''}">${x.custom?'💉':N(VAX.filter(v=>!v.later).indexOf(x)+1||'')}</span>`;
+  const sub=k?`الجرعة ${N(di)} من ${N(doses.length)} · `+(d?'أُعطي '+fDate(d.at):fDate(vaxDue(x))):(d?'أُعطي '+fDate(d.at):(x.id==='birth'?'لم يُسجَّل بعد':fDate(vaxDue(x))))+(x.custom?'':` · ${N(x.v.length)} ${x.v.length>2&&x.v.length<11?'لقاحات':'لقاح'}`);
+  let body=x.custom?'':`<div class="vchips">${x.v.map(v=>`<span class="${v===k?'hit':''}">${v}</span>`).join('')}</div>`;
+  const pd=x.custom&&!d?vaxDocs[x.id]:null;if(pd&&(pd.place||pd.note))body+=`${pd.note?`<p class="vnote" style="margin-top:0">${esc(pd.note)}</p>`:''}${pd.place?`<p class="vd" style="margin-top:8px">${esc(pd.place)}</p>`:''}`;
   if(d){body+=`${d.feel&&d.feel.length?`<div class="vfeels">${d.feel.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:''}${d.note?`<p class="vnote">${esc(d.note)}</p>`:''}${d.place||d.by?`<p class="vd" style="margin-top:8px">${d.place?esc(d.place):''}${d.place&&d.by?' · ':''}${d.by?'سجّله '+esc(d.by):''}</p>`:''}${hugRow(x)}
     <div class="acts2" style="margin-top:10px"><button type="button" class="btn ghost" data-vview="${x.id}">${d.photo?'الصورة والتفاصيل':'التفاصيل'}</button><button type="button" class="btn ghost" data-vax="${x.id}">تعديل</button></div>`}
+  else if(x.custom)body+=`<div class="acts2" style="margin-top:10px"><button type="button" class="btn" data-vax="${x.id}" data-done="1">تم التطعيم</button><button type="button" class="btn ghost" data-vax="${x.id}">تعديل</button></div>`;
   else if(n<=30||x.id==='birth')body+=`<button type="button" class="btn ${isNext||n<0?'':'soft'} vbtn" data-vax="${x.id}">تم التطعيم</button>`;
   else body+=`<p class="vd" style="margin-top:10px">يظهر زر التسجيل قبل الموعد بشهر.</p>`;
-  return`<details class="vacc ${isNext?'next':''}" data-vid="${x.id}" ${open?'open':''}><summary>${dot}<span class="vmain"><b>${x.t}</b><small>${sub}</small></span><span class="vst ${st.k}">${isNext&&!d&&st.k!=='late'?'القادم':st.l}</span>${CHEV}</summary><div class="vbody">${body}</div></details>`}
+  return`<details class="vacc ${isNext?'next':''}" data-vid="${x.id}" ${open?'open':''}><summary>${dot}<span class="vmain"><b>${esc(x.t)}${x.custom?'<span class="vcus">مُضاف</span>':''}</b><small>${sub}</small></span><span class="vst ${st.k}">${isNext&&!d&&st.k!=='late'?'القادم':st.l}</span>${CHEV}</summary><div class="vbody">${body}</div></details>`}
 function renderVax(){if(!vaxReady)return;
   const openNow=new Set([...document.querySelectorAll('#vaxList details[open]')].map(e=>e.dataset.vid));
   const next=vaxNextOf(),main=VAX.filter(x=>!x.later),doneN=main.filter(x=>vaxDone[x.id]).length;
   if(next){const n=daysTo(vaxDue(next)),late=n<0;
-    $('#vaxNext').innerHTML=`<div class="vnext ${late?'late':''}"><p class="k">${late?'تطعيم متأخر':'التطعيم القادم'}</p><h3>${next.t}</h3><p class="w">${late?'تأخر '+agoDays(-n)+'، كان موعده '+fDay(vaxDue(next)):inDays(n)+'، '+fDay(vaxDue(next))}</p><div class="vchips">${next.v.map(v=>`<span>${v}</span>`).join('')}</div><div class="acts2"><button type="button" class="btn" data-vax="${next.id}">تم التطعيم</button></div></div>`}
+    $('#vaxNext').innerHTML=`<div class="vnext ${late?'late':''}"><p class="k">${late?'تطعيم متأخر':'التطعيم القادم'}</p><h3>${esc(next.t)}</h3><p class="w">${late?'تأخر '+agoDays(-n)+'، كان موعده '+fDay(vaxDue(next)):inDays(n)+'، '+fDay(vaxDue(next))}</p>${next.custom?'':`<div class="vchips">${next.v.map(v=>`<span>${v}</span>`).join('')}</div>`}<div class="acts2"><button type="button" class="btn" data-vax="${next.id}" data-done="1">تم التطعيم</button></div></div>`}
   else $('#vaxNext').innerHTML='<div class="vnext"><p class="k">ما شاء الله</p><h3>اكتملت التطعيمات 🤍</h3></div>';
   $('#vaxProg').innerHTML=`<div class="vprog"><span>تمّت ${N(doneN)} من ${N(main.length)}</span><span class="bar"><b style="width:${Math.round(doneN/main.length*100)}%"></b></span></div>`;
-  const upN=VAX.filter(x=>!vaxDone[x.id]&&!x.later).length,dnN=VAX.filter(x=>vaxDone[x.id]).length;
+  const upN=vaxItems().filter(x=>!vaxDone[x.id]&&!x.later).length,dnN=vaxItems().filter(x=>vaxDone[x.id]).length;
   $('#vfUp').textContent='القادمة'+(upN?' ('+N(upN)+')':'');$('#vfDone').textContent='تمّت'+(dnN?' ('+N(dnN)+')':'');
-  $('#vaxKind').innerHTML=['',...VKINDS].map(k=>`<button type="button" data-kind="${k}" aria-pressed="${k===vaxKind}">${k||'كل اللقاحات'}</button>`).join('');
+  $('#vaxKind').innerHTML=['',...vKinds()].map(k=>`<button type="button" data-kind="${k}" aria-pressed="${k===vaxKind}">${k?esc(k):'كل اللقاحات'}</button>`).join('');
   const ok=x=>(vaxFil==='all'||(vaxFil==='done'?!!vaxDone[x.id]:!vaxDone[x.id]))&&(!vaxKind||x.v.includes(vaxKind));
   const G=[['السنة الأولى',x=>x.m<12],['السنة الثانية',x=>x.m>=12&&x.m<=24],['بعد عمر سنتين',x=>x.m>24]];
   let h='';
-  for(const [t,f] of G){const L=VAX.filter(x=>f(x)&&ok(x));if(L.length)h+=`<p class="vgrp">${t}</p>`+L.map(x=>vaxRow(x,next,openNow.has(x.id))).join('')}
+  if(vaxKind&&!vKinds().includes(vaxKind))vaxKind='';
+  for(const [t,f] of G){const L=vaxItems().filter(x=>f(x)&&ok(x));if(L.length)h+=`<p class="vgrp">${t}</p>`+L.map(x=>vaxRow(x,next,openNow.has(x.id))).join('')}
   $('#vaxList').innerHTML=h||'<div class="list" style="margin-top:12px"><div class="empty">لا توجد تطعيمات بهذا الاختيار</div></div>';
 }
 $('#vaxKind').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;vaxKind=b.dataset.kind;renderVax();const nb=$(`#vaxKind [data-kind="${vaxKind}"]`);nb&&nb.scrollIntoView({inline:'nearest',block:'nearest'})};
@@ -1363,42 +1380,57 @@ $('#vxPv').onclick=e=>{if(e.target.closest('#vxRm')){vxPh=null;drawVxPv()}};
 $('#vxFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#vxErr').textContent='جارٍ تجهيز الصورة…';$('#vxSave').disabled=true;try{vxPh={file:f,thumb:await compress(f,480,0.72)};drawVxPv()}catch{toast('تعذّرت قراءة الصورة')}$('#vxErr').textContent='';$('#vxSave').disabled=false});
 $('#vxFeel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;vxFeelSel.has(f)?vxFeelSel.delete(f):vxFeelSel.add(f);b.setAttribute('aria-pressed',vxFeelSel.has(f))};
 $('#vxPlaceQ').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#vxPlace').value=b.textContent;for(const c of $('#vxPlaceQ').children)c.setAttribute('aria-pressed',c===b)};
-function openVaxSheet(x){if(!me){askWho(()=>openVaxSheet(x));return}
-  vxCur=x;const d=vaxDone[x.id];
-  $('#vxT').textContent='تطعيمات '+x.t;$('#vxS').textContent=x.v.join('، ');
-  $('#vxAt').value=dKey(d?d.at:Math.min(Date.now(),Math.max(vaxDue(x),BIRTH)));whenRow($('#vxAt'),[['اليوم',dayOff(0)],['أمس',dayOff(-1)]],!!d||daysTo(vaxDue(x))<-1);
+let vxNew=false;
+function setVxMode(m,keepDate){const plan=m==='plan';const r=document.querySelector(`input[name=vxm][value="${m}"]`);if(r)r.checked=true;
+  $('#vxFeelF').hidden=plan;$('#vxPhF').hidden=plan;$('#vxAtL').textContent=plan?'موعد التطعيم':'تاريخ التطعيم';
+  if(!keepDate)whenRow($('#vxAt'),plan?[['غدًا',dayOff(1)],['بعد أسبوع',dayOff(7)]]:[['اليوم',dayOff(0)],['أمس',dayOff(-1)]],false)}
+document.querySelectorAll('input[name=vxm]').forEach(r=>r.onchange=()=>setVxMode(r.value));
+function openVaxSheet(x,markDone){if(!me){askWho(()=>openVaxSheet(x,markDone));return}
+  vxNew=!x;vxCur=x;const cus=!x||x.custom,raw=x?vaxDocs[x.id]:null,d=x?(cus?raw:vaxDone[x.id]):null;
+  $('#vxNameF').hidden=!cus;$('#vxModeF').hidden=!cus;$('#vxName').value=raw&&raw.name||'';
+  $('#vxT').textContent=!x?'إضافة تطعيم':cus?'تطعيم '+x.t:'تطعيمات '+x.t;$('#vxS').textContent=!x?'تطعيم غير موجود في الجدول':cus?'':x.v.join('، ');$('#vxS').hidden=!$('#vxS').textContent;
+  if(cus){const plan=!markDone&&!!(raw&&raw.planned);setVxMode(plan?'plan':'done',true);
+    $('#vxAt').value=dKey(raw&&!(markDone&&raw.planned&&raw.at>Date.now())?raw.at:Date.now());whenRow($('#vxAt'),plan?[['غدًا',dayOff(1)],['بعد أسبوع',dayOff(7)]]:[['اليوم',dayOff(0)],['أمس',dayOff(-1)]],!!raw&&!markDone)}
+  else{$('#vxFeelF').hidden=false;$('#vxPhF').hidden=false;$('#vxAtL').textContent='تاريخ التطعيم';
+  $('#vxAt').value=dKey(d?d.at:Math.min(Date.now(),Math.max(vaxDue(x),BIRTH)));whenRow($('#vxAt'),[['اليوم',dayOff(0)],['أمس',dayOff(-1)]],!!d||daysTo(vaxDue(x))<-1);}
   vxFeelSel=new Set(d&&d.feel||[]);$('#vxFeel').innerHTML=VFEEL.map(f=>`<button type="button" data-f="${f}" aria-pressed="${vxFeelSel.has(f)}">${f}</button>`).join('');
   const last=Object.values(vaxDone).filter(v=>v.place).sort((a,b)=>b.at-a.at).map(v=>v.place).filter((v,i,a)=>a.indexOf(v)===i).slice(0,2);
   $('#vxPlace').value=d?d.place||'':'';$('#vxPlaceQ').hidden=!last.length||!!(d&&d.place);$('#vxPlaceQ').innerHTML=last.map(p=>`<button type="button" aria-pressed="false">${esc(p)}</button>`).join('');
   $('#vxNote').value=d?d.note||'':'';vxPh=d&&d.photo?{id:d.photo,thumb:d.thumb||''}:null;drawVxPv();$('#vxErr').textContent='';
-  $('#vxDel').hidden=!d;$('#vxDel').textContent='إلغاء التسجيل';delete $('#vxDel').dataset.sure;
+  $('#vxDel').hidden=!d;$('#vxDel').textContent=cus?'حذف التطعيم':'إلغاء التسجيل';delete $('#vxDel').dataset.sure;
   $('#vaxView').open&&$('#vaxView').close();$('#vaxSheet').showModal()}
 document.addEventListener('click',e=>{
   const hb=e.target.closest('[data-hug]');if(hb){e.stopPropagation();if(!me){askWho(()=>{});return}const id=hb.dataset.hug,d=vaxDone[id];if(!d)return;
     const FV=firebase.firestore.FieldValue,has=(d.hugs||[]).includes(me);d.hugs=has?(d.hugs||[]).filter(n=>n!==me):[...(d.hugs||[]),me];renderVax();if($('#vaxView').open)drawVaxView();
     db.doc('vax/'+id).update({hugs:has?FV.arrayRemove(me):FV.arrayUnion(me)});return}
-  const b=e.target.closest('[data-vax]');if(b){const x=VAX.find(v=>v.id===b.dataset.vax);if(x)openVaxSheet(x);return}
-  const v=e.target.closest('[data-vview]');if(v&&!e.target.closest('summary')){vxCur=VAX.find(x=>x.id===v.dataset.vview);drawVaxView();$('#vaxView').showModal()}});
+  const b=e.target.closest('[data-vax]');if(b){const x=vaxItems().find(v=>v.id===b.dataset.vax);if(x)openVaxSheet(x,!!b.dataset.done);return}
+  const v=e.target.closest('[data-vview]');if(v&&!e.target.closest('summary')){vxCur=vaxItems().find(x=>x.id===v.dataset.vview);drawVaxView();$('#vaxView').showModal()}});
 async function drawVaxView(){const x=vxCur,d=vaxDone[x.id];if(!d){$('#vaxView').close();return}
-  $('#vvBody').innerHTML=`${d.photo?`<img class="vvimg" id="vvImg" src="${esc(d.thumb||'')}" alt="">`:''}<h3 style="margin:0">تطعيمات ${x.t}</h3><p class="sub" style="margin-top:4px">أُعطي ${fDay(d.at)}${d.place?' في '+esc(d.place):''}${d.by?' · سجّله '+esc(d.by):''}</p>
-  <div class="vchips">${x.v.map(v=>`<span>${v}</span>`).join('')}</div>
+  $('#vvBody').innerHTML=`${d.photo?`<img class="vvimg" id="vvImg" src="${esc(d.thumb||'')}" alt="">`:''}<h3 style="margin:0">${x.custom?'تطعيم '+esc(x.t):'تطعيمات '+x.t}</h3><p class="sub" style="margin-top:4px">أُعطي ${fDay(d.at)}${d.place?' في '+esc(d.place):''}${d.by?' · سجّله '+esc(d.by):''}</p>
+  ${x.custom?'':`<div class="vchips">${x.v.map(v=>`<span>${v}</span>`).join('')}</div>`}
   ${d.feel&&d.feel.length?`<p style="margin:14px 0 0;font-weight:700">كيف كان بعدها</p><div class="vfeels">${d.feel.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:''}
   ${d.note?`<p class="vnote">${esc(d.note)}</p>`:''}${hugRow(x)}`;
   if(d.photo){const full=await photo(d.photo);const im=$('#vvImg');if(full&&im)im.src=full}}
 $('#vvEdit').onclick=()=>openVaxSheet(vxCur);
-$('#vxf').addEventListener('submit',async e=>{e.preventDefault();if(!vxCur||!db)return;const x=vxCur,old=vaxDone[x.id];
+$('#vxf').addEventListener('submit',async e=>{e.preventDefault();if((!vxCur&&!vxNew)||!db)return;
+  const cus=vxNew||vxCur.custom,name=$('#vxName').value.trim(),plan=cus&&document.querySelector('input[name=vxm]:checked').value==='plan';
+  if(cus&&!name){$('#vxErr').textContent='اكتبوا اسم التطعيم';$('#vxName').focus();return}
+  const x=vxNew?{id:'c'+Date.now().toString(36),t:name,custom:true}:vxCur,old=cus?vaxDocs[x.id]:vaxDone[x.id];
   let at=dParse($('#vxAt').value);if(!isFinite(at))at=dayStart(Date.now());at+=12*3600e3;
   $('#vxSave').disabled=true;$('#vxErr').textContent=vxPh&&!vxPh.id?'جارٍ رفع الصورة…':'';
   try{let photo='',thumb='';
-    if(vxPh&&vxPh.id){photo=vxPh.id;thumb=vxPh.thumb}
+    if(plan){}else if(vxPh&&vxPh.id){photo=vxPh.id;thumb=vxPh.thumb}
     else if(vxPh){const full=await compress(vxPh.file,1600,0.82),pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await db.doc('photos/'+pid).set({data:full,vax:x.id,at:Date.now()});photo=pid;thumb=vxPh.thumb}
     if(old&&old.photo&&old.photo!==photo)db.doc('photos/'+old.photo).delete();
-    const o={id:x.id,at,feel:[...vxFeelSel],place:$('#vxPlace').value.trim(),note:$('#vxNote').value.trim(),photo,thumb,hugs:old&&old.hugs||[],by:old?old.by||me:me,byPush:old?old.byPush||'':(ls.get('nasser-push')||''),created:old?old.created||Date.now():Date.now(),saved:Date.now()};
-    vaxDone[x.id]=o;await db.doc('vax/'+x.id).set(o);$('#vaxSheet').close();renderVax();toast(old?'حُفظ التعديل':'سلامته 🤍 سُجّلت تطعيمات '+x.t);
+    const wasDone=old&&!old.planned;
+    const o={id:x.id,...(cus?{custom:true,name,planned:plan}:{}),at,feel:plan?[]:[...vxFeelSel],place:$('#vxPlace').value.trim(),note:$('#vxNote').value.trim(),photo,thumb,hugs:old&&old.hugs||[],by:old?old.by||me:me,byPush:old?old.byPush||'':(ls.get('nasser-push')||''),created:plan?0:(wasDone?old.created||Date.now():Date.now()),saved:Date.now()};
+    vaxDocs[x.id]=o;buildVax();await db.doc('vax/'+x.id).set(o);$('#vaxSheet').close();renderVax();
+    toast(plan?(old?'حُفظ التعديل':'أُضيف موعد التطعيم'):wasDone?'حُفظ التعديل':'سلامته 🤍 سُجّل '+(cus?'تطعيم '+name:'تطعيمات '+x.t));
   }catch{$('#vxErr').textContent='تعذّر الحفظ، حاولوا مرة أخرى.'}
   $('#vxSave').disabled=false});
 $('#vxDel').onclick=()=>{const b=$('#vxDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد إلغاء التسجيل';return}
-  const id=vxCur.id,old=vaxDone[id];delete vaxDone[id];renderVax();$('#vaxSheet').close();if(old&&old.photo)db.doc('photos/'+old.photo).delete();db.doc('vax/'+id).delete();toast('أُلغي التسجيل')};
+  const id=vxCur.id,old=vaxDocs[id];delete vaxDocs[id];buildVax();renderVax();$('#vaxSheet').close();if(old&&old.photo)db.doc('photos/'+old.photo).delete();db.doc('vax/'+id).delete();toast(vxCur.custom?'حُذف التطعيم':'أُلغي التسجيل')};
+$('#vaxAddB').onclick=()=>openVaxSheet(null);
 /* health tab segments */
 function setHealth(k){const r=document.querySelector(`input[name=hs][value="${k}"]`);if(r)r.checked=true;$('#hVax').hidden=k!=='vax';$('#hMeds').hidden=k!=='meds';ls.set('nasser-health',k)}
 document.querySelectorAll('input[name=hs]').forEach(r=>r.onchange=()=>setHealth(r.value));
@@ -1438,7 +1470,8 @@ const PROMOS=[
  {key:'nasser-promo-gifts-2',h:'هدايا نصوري',p:'من جابته هدية لنصوري؟ الحين تقدرون تحفظونها بموقعه عشان يوجب العرب لا كبر 🤍',go:'جرّبوا الخاصية',ic:null,run:()=>{location.hash='gifts';showTab('gift');openGift()}},
  {key:'nasser-promo-meds-1',h:'أدوية نصوري',p:'إذا كان لنصوري دواء، أضيفوه في قسم «الأدوية» مع وقته وكميته ومدته، ويصلكم تذكير في موعد كل جرعة، وتذكير ثانٍ إذا مرّت نصف ساعة دون تسجيلها. وإذا انتهت مدة العلاج انتقل وحده إلى الأدوية السابقة وتوقفت تذكيراته.',go:'أضيفوا دواءً',ic:PILL_SVG,run:()=>{location.hash='meds';showTab('meds');setHealth('meds');openMed()}},
  {key:'nasser-promo-dhikr-1',h:'تذكير الأذكار',p:'تذكير للأذكار اليومية 🤍',go:'إعدادات الإشعارات',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',run:()=>{$('#setBtn').click()}},
- {key:'nasser-promo-vax-1',h:'تطعيمات نصوري',p:'الحين نقدر نسجل ونتابع تطعيمات نصوري 🤍',go:'عرض التطعيمات',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.5 8.5a2.1 2.1 0 0 1-3 0l-2-2a2.1 2.1 0 0 1 0-3L14 4M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',run:()=>{location.hash='vax';showTab('meds');setHealth('vax')}}
+ {key:'nasser-promo-vax-1',h:'تطعيمات نصوري',p:'الحين نقدر نسجل ونتابع تطعيمات نصوري 🤍',go:'عرض التطعيمات',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.5 8.5a2.1 2.1 0 0 1-3 0l-2-2a2.1 2.1 0 0 1 0-3L14 4M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',run:()=>{location.hash='vax';showTab('meds');setHealth('vax')}},
+ {key:'nasser-promo-vaxadd-1',h:'إضافة تطعيم',p:'الحين تقدرون تضيفون أي تطعيم مو موجود بالجدول 🤍',go:'إضافة تطعيم',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.5 8.5a2.1 2.1 0 0 1-3 0l-2-2a2.1 2.1 0 0 1 0-3L14 4M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',run:()=>{location.hash='vax';showTab('meds');setHealth('vax');openVaxSheet(null)}}
 ];
 function maybePromo(){
   if(promoDone||!me)return;
