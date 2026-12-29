@@ -317,7 +317,26 @@ dialog:focus{outline:none}
 .vax.done{opacity:.9}.vax.done .vchips span{background:#dfeedd;color:#2f6b3a}
 .vsum{font-weight:700;font-size:17px;cursor:pointer;min-height:44px;display:flex;align-items:center}
 .vsrc{margin:18px 2px 0;font-size:12.5px;color:var(--mute);line-height:1.6}
-.vfil{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;display:grid;gap:8px}
+.vh2{margin:26px 0 0;font-size:22px}
+.vfil{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;display:grid;gap:8px}
+.vlbl{margin:14px 2px 6px;font-size:14px;font-weight:700;color:var(--mute)}
+.vkind{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -16px;padding-inline:16px;scrollbar-width:none;-webkit-mask:linear-gradient(to left,#000 92%,transparent)}
+.vkind::-webkit-scrollbar{display:none}
+.vkind button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px/1 inherit;font-family:inherit;white-space:nowrap}
+.vkind button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent}
+.vgrp{margin:20px 2px 8px;font-size:15px;font-weight:700;color:var(--mute)}
+.vacc{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-top:8px;overflow:hidden}
+.vacc>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px;cursor:pointer}
+.vacc>summary::-webkit-details-marker{display:none}
+.vdot{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--sand);color:var(--mute)}
+.vdot.ok{background:#dfeedd;color:#2f6b3a}.vdot.late{background:var(--winebg);color:var(--wine)}.vdot.next{background:var(--btn);color:var(--btnink)}
+.vmain{flex:1;min-width:0}.vmain b{display:block;font-size:16.5px}.vmain small{display:block;color:var(--mute);font-size:13.5px;margin-top:1px}
+.vchev{flex:none;width:20px;height:20px;color:var(--mute);transition:transform .2s}
+.vacc[open] .vchev{transform:rotate(180deg)}
+.vbody{padding:0 14px 14px}
+.vbody .vchips{margin-top:0}
+.vchips span.hit{background:var(--btn);color:var(--btnink)}
+.vacc.next{border-color:var(--blued)}
 .vfil .pill span{width:100%;justify-content:center;padding:0 6px;font-size:14px}
 .vprog{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:700;color:var(--mute)}
 .vprog .bar{flex:1;height:8px;border-radius:99px;background:var(--sand);overflow:hidden}.vprog .bar b{display:block;height:100%;background:var(--wine);border-radius:99px}
@@ -479,11 +498,14 @@ dialog:focus{outline:none}
   <section id="hVax">
     <div id="vaxNext"><div class="list" style="margin-top:16px"><div class="empty">جارٍ التحميل…</div></div></div>
     <div id="vaxProg"></div>
-    <div class="seg vfil" id="vaxFil" role="tablist">
-      <label class="pill"><input type="radio" name="vf" value="up" checked><span id="vfUp">القادمة</span></label>
+    <h2 class="vh2">جدول التطعيمات</h2>
+    <div class="seg vfil" id="vaxFil" role="tablist" aria-label="الحالة">
+      <label class="pill"><input type="radio" name="vf" value="all" checked><span>الكل</span></label>
+      <label class="pill"><input type="radio" name="vf" value="up"><span id="vfUp">القادمة</span></label>
       <label class="pill"><input type="radio" name="vf" value="done"><span id="vfDone">تمّت</span></label>
-      <label class="pill"><input type="radio" name="vf" value="all"><span>الجدول كاملًا</span></label>
     </div>
+    <p class="vlbl">ابحثوا عن لقاح معيّن</p>
+    <div class="vkind" id="vaxKind"></div>
     <div id="vaxList"></div>
     <p class="vsrc">المواعيد تقريبية، والموعد الدقيق من المركز الصحي.</p>
   </section>
@@ -1291,7 +1313,7 @@ const VAX=[
  {id:'y11',m:132,t:'عمر ١١ سنة',v:['الثلاثي البكتيري'],later:true},
  {id:'y18',m:216,t:'عمر ١٨ سنة',v:['الحمى الشوكية الرباعي'],later:true},
 ];
-let vaxDone={},vaxReady=false,vaxSubbed=false,vxCur=null,vxPh=null,vxFeelSel=new Set(),vaxFil='up';
+let vaxDone={},vaxReady=false,vaxSubbed=false,vxCur=null,vxPh=null,vxFeelSel=new Set(),vaxFil='all';
 const VFEEL=['هادئ 😌','بكى قليلًا 😢','حرارة خفيفة 🌡️','نعسان 😴','تورّم مكان الإبرة','متضايق 😣'];
 const vaxDue=x=>{const b=new Date(BIRTH);return new Date(b.getFullYear(),b.getMonth()+x.m,b.getDate()).getTime()};
 const daysTo=t=>Math.round((dayStart(t)-dayStart(Date.now()))/864e5);
@@ -1301,32 +1323,39 @@ const namesTxt=a=>a.length<=2?a.join(' و'):a.slice(0,2).join('، ')+' و'+N(a.l
 function vaxSub(){if(vaxSubbed||!db)return;vaxSubbed=true;
   db.collection('vax').onSnapshot(s=>{vaxDone={};s.docs.forEach(d=>{const x=d.data();vaxDone[x.id||d.id]=x});vaxReady=true;renderVax();if($('#vaxView').open&&vxCur)drawVaxView()},()=>{$('#vaxList').innerHTML='<div class="list"><div class="empty"><b>تعذّر تحميل التطعيمات</b>أعيدوا فتح الصفحة.</div></div>'})}
 const vaxNextOf=()=>VAX.find(x=>!vaxDone[x.id]&&x.id!=='birth'&&!x.later)||VAX.find(x=>!vaxDone[x.id]&&x.later);
-function vaxState(x){if(vaxDone[x.id])return{k:'ok',l:'تمّ ✓'};const n=daysTo(vaxDue(x));
+function vaxState(x){if(vaxDone[x.id])return{k:'ok',l:'تمّ'};const n=daysTo(vaxDue(x));
   if(x.id==='birth')return{k:'',l:'لم يُسجَّل'};if(n<0)return{k:'late',l:'متأخر '+agoDays(-n)};if(n<=14)return{k:'soon',l:inDays(n)};return{k:'',l:inDays(n)}}
 function hugRow(x){const d=vaxDone[x.id],h=(d&&d.hugs)||[],mine=h.includes(me);
   return`<div class="vbot"><button type="button" class="vhug" data-hug="${x.id}" aria-pressed="${mine}">🤍 سلامته${h.length?` <b>${N(h.length)}</b>`:''}</button><span class="vhugn">${h.length?esc(namesTxt(h)):''}</span></div>`}
-function vaxUpCard(x,isNext){const st=vaxState(x),n=daysTo(vaxDue(x)),near=n<=30;
-  return`<div class="vax"><div class="vh"><div><h3>${x.t}${isNext?'<span class="vtag">القادم</span>':''}</h3><p class="vd">${x.id==='birth'?'إن أُعطي في المستشفى فسجّلوه':'موعده '+fDay(vaxDue(x))}</p></div><span class="vst ${st.k}">${st.l}</span></div>
-  <details><summary class="vmore">${N(x.v.length)} ${x.v.length>2&&x.v.length<11?'لقاحات':'لقاح'} ▾</summary><div class="vchips">${x.v.map(v=>`<span>${v}</span>`).join('')}</div></details>
-  ${near||x.id==='birth'?`<button type="button" class="btn soft vbtn" data-vax="${x.id}">تم التطعيم</button>`:''}</div>`}
-function vaxDoneCard(x){const d=vaxDone[x.id];
-  return`<div class="vax done open" data-vview="${x.id}"><div class="vh"><div><h3>${x.t}</h3><p class="vd">أُعطي ${fDate(d.at)}${d.place?' · '+esc(d.place):''}</p></div>${d.thumb?`<img class="vth" src="${esc(d.thumb)}" alt="">`:`<span class="vst ok">تمّ ✓</span>`}</div>
-  ${d.feel&&d.feel.length?`<div class="vfeels">${d.feel.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:''}
-  ${d.note?`<p class="vnote" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(d.note)}</p>`:''}${hugRow(x)}</div>`}
+const VKINDS=[...new Set(VAX.flatMap(x=>x.v))];let vaxKind='';
+const CHEV='<svg class="vchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+function vaxRow(x,next,open){const d=vaxDone[x.id],st=vaxState(x),isNext=x===next,n=daysTo(vaxDue(x));
+  const k=vaxKind,doses=k?VAX.filter(v=>v.v.includes(k)):[],di=k?doses.indexOf(x)+1:0;
+  const dot=d?'<span class="vdot ok">✓</span>':`<span class="vdot ${isNext?'next':st.k==='late'?'late':''}">${N(VAX.filter(v=>!v.later).indexOf(x)+1||'')}</span>`;
+  const sub=k?`الجرعة ${N(di)} من ${N(doses.length)} · `+(d?'أُعطي '+fDate(d.at):fDate(vaxDue(x))):(d?'أُعطي '+fDate(d.at):(x.id==='birth'?'لم يُسجَّل بعد':fDate(vaxDue(x))))+` · ${N(x.v.length)} ${x.v.length>2&&x.v.length<11?'لقاحات':'لقاح'}`;
+  let body=`<div class="vchips">${x.v.map(v=>`<span class="${v===k?'hit':''}">${v}</span>`).join('')}</div>`;
+  if(d){body+=`${d.feel&&d.feel.length?`<div class="vfeels">${d.feel.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:''}${d.note?`<p class="vnote">${esc(d.note)}</p>`:''}${d.place||d.by?`<p class="vd" style="margin-top:8px">${d.place?esc(d.place):''}${d.place&&d.by?' · ':''}${d.by?'سجّله '+esc(d.by):''}</p>`:''}${hugRow(x)}
+    <div class="acts2" style="margin-top:10px"><button type="button" class="btn ghost" data-vview="${x.id}">${d.photo?'الصورة والتفاصيل':'التفاصيل'}</button><button type="button" class="btn ghost" data-vax="${x.id}">تعديل</button></div>`}
+  else if(n<=30||x.id==='birth')body+=`<button type="button" class="btn ${isNext||n<0?'':'soft'} vbtn" data-vax="${x.id}">تم التطعيم</button>`;
+  else body+=`<p class="vd" style="margin-top:10px">يظهر زر التسجيل قبل الموعد بشهر.</p>`;
+  return`<details class="vacc ${isNext?'next':''}" data-vid="${x.id}" ${open?'open':''}><summary>${dot}<span class="vmain"><b>${x.t}</b><small>${sub}</small></span><span class="vst ${st.k}">${isNext&&!d&&st.k!=='late'?'القادم':st.l}</span>${CHEV}</summary><div class="vbody">${body}</div></details>`}
 function renderVax(){if(!vaxReady)return;
+  const openNow=new Set([...document.querySelectorAll('#vaxList details[open]')].map(e=>e.dataset.vid));
   const next=vaxNextOf(),main=VAX.filter(x=>!x.later),doneN=main.filter(x=>vaxDone[x.id]).length;
   if(next){const n=daysTo(vaxDue(next)),late=n<0;
     $('#vaxNext').innerHTML=`<div class="vnext ${late?'late':''}"><p class="k">${late?'تطعيم متأخر':'التطعيم القادم'}</p><h3>${next.t}</h3><p class="w">${late?'تأخر '+agoDays(-n)+'، كان موعده '+fDay(vaxDue(next)):inDays(n)+'، '+fDay(vaxDue(next))}</p><div class="vchips">${next.v.map(v=>`<span>${v}</span>`).join('')}</div><div class="acts2"><button type="button" class="btn" data-vax="${next.id}">تم التطعيم</button></div></div>`}
   else $('#vaxNext').innerHTML='<div class="vnext"><p class="k">ما شاء الله</p><h3>اكتملت التطعيمات 🤍</h3></div>';
   $('#vaxProg').innerHTML=`<div class="vprog"><span>تمّت ${N(doneN)} من ${N(main.length)}</span><span class="bar"><b style="width:${Math.round(doneN/main.length*100)}%"></b></span></div>`;
-  const up=VAX.filter(x=>!vaxDone[x.id]&&x!==next&&!x.later),dn=VAX.filter(x=>vaxDone[x.id]).sort((a,b)=>vaxDone[b.id].at-vaxDone[a.id].at);
-  $('#vfUp').textContent='القادمة'+(up.length?' ('+N(up.length)+')':'');$('#vfDone').textContent='تمّت'+(dn.length?' ('+N(dn.length)+')':'');
+  const upN=VAX.filter(x=>!vaxDone[x.id]&&!x.later).length,dnN=VAX.filter(x=>vaxDone[x.id]).length;
+  $('#vfUp').textContent='القادمة'+(upN?' ('+N(upN)+')':'');$('#vfDone').textContent='تمّت'+(dnN?' ('+N(dnN)+')':'');
+  $('#vaxKind').innerHTML=['',...VKINDS].map(k=>`<button type="button" data-kind="${k}" aria-pressed="${k===vaxKind}">${k||'كل اللقاحات'}</button>`).join('');
+  const ok=x=>(vaxFil==='all'||(vaxFil==='done'?!!vaxDone[x.id]:!vaxDone[x.id]))&&(!vaxKind||x.v.includes(vaxKind));
+  const G=[['السنة الأولى',x=>x.m<12],['السنة الثانية',x=>x.m>=12&&x.m<=24],['بعد عمر سنتين',x=>x.m>24]];
   let h='';
-  if(vaxFil==='up')h=up.length?up.map(x=>vaxUpCard(x)).join(''):'<div class="list" style="margin-top:12px"><div class="empty">لا تطعيمات أخرى قبل سن المدرسة</div></div>';
-  else if(vaxFil==='done')h=dn.length?dn.map(vaxDoneCard).join(''):'<div class="list" style="margin-top:12px"><div class="empty"><b>لم يُسجَّل تطعيم بعد</b>بعد كل تطعيم اضغطوا «تم التطعيم».</div></div>';
-  else h=main.map(x=>vaxDone[x.id]?vaxDoneCard(x):vaxUpCard(x,x===next)).join('')+`<details style="margin-top:14px"><summary class="vsum">بعد عمر سنتين</summary>${VAX.filter(x=>x.later).map(x=>vaxDone[x.id]?vaxDoneCard(x):vaxUpCard(x,x===next)).join('')}</details>`;
-  $('#vaxList').innerHTML=h;
+  for(const [t,f] of G){const L=VAX.filter(x=>f(x)&&ok(x));if(L.length)h+=`<p class="vgrp">${t}</p>`+L.map(x=>vaxRow(x,next,openNow.has(x.id))).join('')}
+  $('#vaxList').innerHTML=h||'<div class="list" style="margin-top:12px"><div class="empty">لا توجد تطعيمات بهذا الاختيار</div></div>';
 }
+$('#vaxKind').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;vaxKind=b.dataset.kind;renderVax();const nb=$(`#vaxKind [data-kind="${vaxKind}"]`);nb&&nb.scrollIntoView({inline:'nearest',block:'nearest'})};
 document.querySelectorAll('input[name=vf]').forEach(r=>r.onchange=()=>{vaxFil=r.value;renderVax()});
 /* record sheet */
 function drawVxPv(){$('#vxPv').innerHTML=vxPh?`<div class="gph"><img src="${esc(vxPh.thumb)}" alt=""><button type="button" id="vxRm" aria-label="إزالة الصورة">×</button></div>`:'';$('#vxAdd').hidden=!!vxPh}
