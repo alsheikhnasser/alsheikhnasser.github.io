@@ -9,7 +9,7 @@ const SITE = "https://alsheikhnasser.github.io/";
 const TZ = "Asia/Riyadh";
 const L = "ar-SA-u-nu-arab-ca-gregory";
 const t = ms => new Date(ms).toLocaleTimeString(L, { hour: "numeric", minute: "2-digit", timeZone: TZ });
-const METH = { breast: "رضاعة طبيعية", formula: "حليب صناعي", expressed: "حليب مشفوط" };
+const METH = { breast: "رضاعة طبيعية", formula: "حليب صناعي", expressed: "حليب مشفوط", mixed: "رضعة مختلطة" };
 const nf = new Intl.NumberFormat(L);
 function dur(ms) {
   const m = Math.max(0, Math.round(ms / 60e3)), h = Math.floor(m / 60), r = m % 60;

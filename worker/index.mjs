@@ -4,7 +4,7 @@ import { decide } from "./decide.mjs";
 const SITE = "https://alsheikhnasser.github.io/";
 const TZ = "Asia/Riyadh";
 const L = "ar-SA-u-nu-arab-ca-gregory";
-const METH = { breast: "رضاعة طبيعية", formula: "حليب صناعي", expressed: "حليب مشفوط" };
+const METH = { breast: "رضاعة طبيعية", formula: "حليب صناعي", expressed: "حليب مشفوط", mixed: "رضعة مختلطة" };
 const nf = new Intl.NumberFormat(L);
 const t = ms => new Date(ms).toLocaleTimeString(L, { hour: "numeric", minute: "2-digit", timeZone: TZ });
 function dur(ms) {
