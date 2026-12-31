@@ -27,6 +27,7 @@ if (!firebaseConfig.apiKey) {
     doc: p => ({
       set: v => { setDoc(doc(fs, p), v).catch(fail); return Promise.resolve(); },
       delete: () => { deleteDoc(doc(fs, p)).catch(fail); return Promise.resolve(); },
+      update: v => { setDoc(doc(fs, p), v, { merge: true }).catch(fail); return Promise.resolve(); },
       get: () => getDoc(doc(fs, p)).then(wrapDoc),
       onSnapshot: (cb, eb) => onSnapshot(doc(fs, p), s => cb(wrapDoc(s)), eb)
     })

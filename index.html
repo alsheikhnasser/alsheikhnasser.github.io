@@ -212,6 +212,9 @@ input.in::-webkit-outer-spin-button,input.in::-webkit-inner-spin-button{-webkit-
 .quick button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent}
 .mtyp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.mtyp .pill span{width:100%;justify-content:center;padding:0 6px}
 .mpart{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+.fpk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fpk .pill span{width:100%;flex-direction:column;align-items:flex-start;justify-content:center;min-height:56px;padding:6px 14px;line-height:1.3}
+.fpk .pill small{font-size:12.5px;font-weight:500;opacity:.8}
 .mph{margin:10px 0 0;font-weight:700;font-size:16px;color:var(--wine)}
 dialog:focus{outline:none}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#000;border-radius:20px 20px 0 0}
@@ -671,6 +674,10 @@ const BIRTH=new Date(2026,11,15).getTime();
 const PRESETS=['أم ناصر','أبو ناصر','خالة نجد','الجدّة'];
 const METH={breast:'رضاعة طبيعية',formula:'حليب صناعي',expressed:'حليب مشفوط',mixed:'رضعة مختلطة'};
 const MSH={breast:'طبيعية',formula:'صناعي',expressed:'مشفوط'};
+const DEST={fed:'رضعه نصوري',fridge:'في الثلاجة'};
+/* pumped milk kept in the fridge and not given yet */
+const fridgePumps=keep=>entries.filter(e=>e.kind==='pump'&&e.dest==='fridge'&&+e.ml>0&&(!e.usedIn||(keep&&keep.includes(e.id)))).sort((a,b)=>b.at-a.at);
+const whenShort=t=>{const d=Math.round((dayStart(Date.now())-dayStart(t))/864e5);return(d===0?'اليوم':d===1?'أمس':fShort(t))+' '+fTime(t)};
 /* a feed may combine breast, formula and expressed milk; older entries have one method */
 const fTypes=e=>e.types&&e.types.length?e.types:[e.method||'breast'];
 const fMl=(e,t)=>t==='formula'?(e.fml!=null?+e.fml:(e.method==='formula'?+e.ml||0:0)):t==='expressed'?(e.eml!=null?+e.eml:(e.method==='expressed'?+e.ml||0:0)):0;
@@ -765,7 +772,8 @@ function delta(a,b,u){const d=a-b;if(!d)return'مثل الأمس';return(d>0?'أ
 function renderTiles(){
   const s=stats(view),p=stats(addDays(view,-1));
   const T=[['f','الرضعات',s.feeds,p.feeds,''],['w','البول',s.wet,p.wet,''],['w','البراز',s.dirty,p.dirty,''],['f','حليب بالرضّاعة',s.ml,p.ml,'مل'],['f','رضاعة طبيعية',s.bmin,p.bmin,'دقيقة'],['p','حليب مشفوط',s.pump,p.pump,'مل']];
-  $('#tiles').innerHTML=T.map(([c,l,v,pv,u])=>`<div class="tile ${c}"><div class="l">${l}</div><div class="n">${N(v)}${u?`<small>${u}</small>`:''}</div><div class="d">${ready?delta(v,pv,u):''}</div></div>`).join('');
+  const fr=fridgePumps().reduce((a,e)=>a+ +e.ml,0);
+  $('#tiles').innerHTML=T.map(([c,l,v,pv,u])=>`<div class="tile ${c}"><div class="l">${l}</div><div class="n">${N(v)}${u?`<small>${u}</small>`:''}</div><div class="d">${ready?(l==='حليب مشفوط'&&fr?'في الثلاجة الآن '+N(fr)+' مل':delta(v,pv,u)):''}</div></div>`).join('');
   const isToday=view===dayStart(Date.now());
   $('#dayTitle').textContent=isToday?'اليوم، '+fDay(view):fDay(view);
   $('#nextD').disabled=isToday;$('#toToday').hidden=isToday;
@@ -775,7 +783,7 @@ function detail(e){
   const a=[];
   if(e.kind==='feed')a.push(...fDet(e));
   if(e.kind==='diaper'){const c=COLORS.find(x=>x[0]===e.color),t=TEX.find(x=>x[0]===e.texture);if(c)a.push('اللون '+c[1]);if(t)a.push(t[1])}
-  if(e.kind==='pump'){if(e.ml)a.push(N(e.ml)+' مل');if(e.side)a.push(SIDE[e.side]);if(e.mins)a.push(N(e.mins)+' دقيقة')}
+  if(e.kind==='pump'){if(e.ml)a.push(N(e.ml)+' مل');if(e.mins)a.push(plural(+e.mins,'دقيقة واحدة','دقيقتان','دقائق','دقيقة'));if(e.dest==='fed'||e.usedIn)a.push('رضعه نصوري');else if(e.dest==='fridge')a.push('في الثلاجة');if(e.side)a.push(SIDE[e.side])}
   if(e.kind==='growth'){if(e.weight)a.push('الوزن '+N(e.weight)+' كغ');if(e.height)a.push('الطول '+N(e.height)+' سم')}
   return a;
 }
@@ -831,6 +839,8 @@ const W_D=[['اليوم',dayOff(0)],['أمس',dayOff(-1)]];
 const pills=(name,opts,val)=>`<div class="seg">${opts.map(([k,v,c])=>`<label class="pill"><input type="radio" name="${name}" value="${k}" ${val===k?'checked':''}><span>${c?`<i class="sw" style="background:${c}"></i>`:''}${v}</span></label>`).join('')}</div>`;
 const timeF=t=>`<div class="fld"><label for="fAt">الوقت</label><input class="in" type="datetime-local" id="fAt" name="at" value="${toInput(t)}"></div>`;
 const noteF=v=>`<div class="fld"><label for="fNote">ملاحظات <span class="opt">(اختياري)</span></label><textarea class="in" id="fNote" name="note" maxlength="300">${esc(v||'')}</textarea></div>`;
+const fpick=e=>{const mine=e&&e.pumps||[],L=fridgePumps(mine);if(!L.length)return'';
+  return`<div class="fld"><span class="lb">من الثلاجة <span class="opt">(اختاروا شفطة أو أكثر)</span></span><div class="fpk">${L.slice(0,8).map(p=>`<label class="pill"><input type="checkbox" name="pk" value="${esc(p.id)}" data-ml="${+p.ml}" ${mine.includes(p.id)?'checked':''}><span><b>${N(+p.ml)} مل</b><small>${whenShort(p.at)}</small></span></label>`).join('')}</div></div>`};
 const qk=(id,ns,u,cur)=>`<div class="quick q5">${ns.map(n=>`<button type="button" data-for="${id}" data-q="${n}" aria-pressed="${+cur===n}">${N(n)} ${u}</button>`).join('')}</div>`;
 const numF=(id,name,label,u,v,step,opt)=>`<div class="fld"><label for="${id}">${label}${opt?' <span class="opt">(اختياري)</span>':''}</label><div class="unit"><input class="in" id="${id}" name="${name}" type="number" inputmode="decimal" min="0" step="${step}" value="${v??''}"><span>${u}</span></div></div>`;
 let editing=null,touched=false;
@@ -845,24 +855,27 @@ function openForm(kind,e){
     ${e?'':`<div class="acts2 tonly"><button class="btn soft" type="button" id="fTimer">ابدأ المؤقت الآن</button></div><p class="or tonly">أو سجّلها يدويًا</p>`}
     ${numF('fMins','mins','المدة تقريبًا','دقيقة',v.mins,1)}${qk('fMins',[5,10,15,20,30],'د',v.mins)}</div>
     <div class="mpart" data-has="formula"><p class="mph">حليب صناعي</p>${numF('fMlF','fml','الكمية','مل',fMl0('formula'),5)}${qk('fMlF',[30,60,90,120,150],'مل',fMl0('formula'))}</div>
-    <div class="mpart" data-has="expressed"><p class="mph">حليب مشفوط</p>${numF('fMlE','eml','الكمية','مل',fMl0('expressed'),5)}${qk('fMlE',[30,60,90,120,150],'مل',fMl0('expressed'))}</div>`;
+    <div class="mpart" data-has="expressed"><p class="mph">حليب مشفوط</p>${fpick(e)}${numF('fMlE','eml','الكمية','مل',fMl0('expressed'),5)}${qk('fMlE',[30,60,90,120,150],'مل',fMl0('expressed'))}</div>`;
   }else if(kind==='diaper'){
     h=`<h3>${e?'تعديل الإخراج':'تسجيل إخراج'}</h3>
     <div class="fld"><span class="lb">النوع</span>${pills('type',Object.entries(DIA),v.type||'')}</div>
     <div data-show="type=dirty,both"><div class="fld"><span class="lb">لون البراز <span class="opt">(اختياري)</span></span>${pills('color',COLORS,v.color||'')}</div>
     <div class="fld"><span class="lb">القوام <span class="opt">(اختياري)</span></span>${pills('texture',TEX,v.texture||'')}</div></div>`;
   }else if(kind==='pump'){
-    h=`<h3>${e?'تعديل جلسة الشفط':'تسجيل جلسة شفط'}</h3><p class="sub">كمية الحليب الناتجة من الشفط. أما إعطاء الحليب المشفوط للطفل فيُسجَّل رضعةً من نوع «حليب مشفوط».</p>
-    ${numF('fMl','ml','الكمية','مل',v.ml,5)}<div class="quick q5">${[30,60,90,120,150].map(n=>`<button type="button" data-ml="${n}">${N(n)} مل</button>`).join('')}</div>
-    <div class="fld"><span class="lb">الجهة <span class="opt">(اختياري)</span></span>${pills('side',Object.entries(SIDE),v.side||'')}</div>
-    ${numF('fMins','mins','المدة','دقيقة',v.mins,1,true)}`;
+    h=`<h3>${e?'تعديل جلسة الشفط':'تسجيل جلسة شفط'}</h3>
+    ${numF('fMl','ml','كم شفطتِ؟','مل',v.ml,5)}${qk('fMl',[30,60,90,120,150],'مل',v.ml)}
+    ${numF('fMins','mins','كم استغرق؟','دقيقة',v.mins,1,true)}${qk('fMins',[10,15,20,30,40],'د',v.mins)}
+    <div class="fld"><span class="lb">وين راح الحليب؟ <span class="opt">(اختياري)</span></span>${pills('dest',Object.entries(DEST),v.dest||'')}</div>
+    <p class="sub" data-show="dest=fed" style="margin-top:-4px">تُسجَّل رضعة «مشفوط» لنصوري بنفس الكمية والوقت.</p>
+    ${e&&e.usedIn?'<p class="sub">رضعه نصوري من الثلاجة.</p>':''}
+    <div class="fld"><span class="lb">الجهة <span class="opt">(اختياري)</span></span>${pills('side',Object.entries(SIDE),v.side||'')}</div>`;
   }else{
     h=`<h3>${e?'تعديل القياس':'تسجيل الوزن والطول'}</h3><p class="sub">يكفي أحدهما.</p>
     ${numF('fW','weight','الوزن','كغ',v.weight,0.01)}${numF('fH','height','الطول','سم',v.height,0.1)}`;
   }
   h+=timeF(t)+noteF(v.note)+`<p class="err" id="fErr"></p><div class="acts2"><button class="btn" type="submit">${e?'حفظ التعديل':'حفظ'}</button>${e?'<button class="btn ghost del" type="button" id="fDel">حذف</button>':''}<button class="btn ghost" type="button" data-close>إلغاء</button></div>${e?`<p class="sub" style="margin-top:10px">سجّلها ${esc(e.by||'—')}</p>`:''}`;
   const f=$('#f');f.innerHTML=h;f.dataset.kind=kind;
-  showIf();whenRow($('#fAt'),W_DT,!!e);$('#sheet').showModal();
+  showIf();whenRow($('#fAt'),W_DT,!!e);$('#fAt').dataset.init=$('#fAt').value;$('#sheet').showModal();
 }
 function showIf(){
   const fd=new FormData($('#f'));
@@ -876,6 +889,8 @@ async function put(o){if(!db){toast('لا يمكن الحفظ: قاعدة الب
   try{db.doc('entries/'+o.id).set(o);return true}catch(err){toast('تعذّر الحفظ، حاولوا مرة أخرى');return false}}
 
 $('#f').addEventListener('change',showIf);
+$('#f').addEventListener('change',e=>{if(e.target.id==='fAt')touched=true;
+  if(e.target.name==='pk'){const sum=[...document.querySelectorAll('#f input[name=pk]:checked')].reduce((a,i)=>a+ +i.dataset.ml,0);const i=$('#fMlE');if(i){i.value=sum||60;i.dispatchEvent(new Event('input',{bubbles:true}))}}});
 $('#f').addEventListener('input',e=>{if(e.target.id==='fAt')touched=true;const q=document.querySelector(`#f [data-for="${e.target.id}"]`);if(q)for(const c of q.parentElement.children)c.setAttribute('aria-pressed',+c.dataset.q===+e.target.value)});
 $('#f').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -885,7 +900,10 @@ $('#f').addEventListener('click',async e=>{
   if(b.id==='fDel'){
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الحذف';return}
     const o=editing;$('#sheet').close();
-    try{await db.doc('entries/'+o.id).delete();toast('حُذف التسجيل',()=>put(o))}catch{toast('تعذّر الحذف')}
+    try{await db.doc('entries/'+o.id).delete();for(const pid of o.pumps||[])db.doc('entries/'+pid).update({usedIn:''}).catch(()=>{});
+      if(o.kind==='pump'&&o.feedId){const a=entries.find(x=>x.id===o.feedId&&x.fromPump===o.id);if(a)db.doc('entries/'+a.id).delete()}
+      if(o.fromPump)db.doc('entries/'+o.fromPump).update({dest:'',feedId:''}).catch(()=>{});
+      toast('حُذف التسجيل',()=>put(o))}catch{toast('تعذّر الحذف')}
   }
 });
 $('#f').addEventListener('submit',async ev=>{
@@ -893,23 +911,31 @@ $('#f').addEventListener('submit',async ev=>{
   const f=$('#f'),fd=new FormData(f),kind=f.dataset.kind,err=$('#fErr');
   const num=k=>{const v=parseFloat(fd.get(k));return isFinite(v)&&v>0?v:null};
   let at=editing?editing.at:Date.now();
-  if(touched||editing){const p=fromInput(fd.get('at'));if(isFinite(p))at=p}
+  {const v=fd.get('at'),p=fromInput(v);if(isFinite(p)&&(editing||touched||v!==$('#fAt').dataset.init))at=p}
   const o={id:editing?editing.id:id(),kind,at,by:editing?editing.by:(me||'—'),note:(fd.get('note')||'').trim()};
   if(editing&&editing.created)o.created=editing.created;else o.created=Date.now();
   if(editing)o.editedBy=me||'—';
+  let after=null;
   if(kind==='feed'){const T=['breast','formula','expressed'].filter(x=>fd.getAll('mt').includes(x));
     if(!T.length){err.textContent='اختاروا نوع الحليب.';return}
     o.types=T;o.method=T.length>1?'mixed':T[0];
     if(T.includes('breast')){o.side=fd.get('side')||'';o.mins=num('mins');if(!o.mins){err.textContent='اكتبوا مدة الرضاعة الطبيعية تقريبًا بالدقائق.';$('#fMins').focus();return}}
     if(T.includes('formula')){o.fml=num('fml');if(!o.fml){err.textContent='اكتبوا كمية الحليب الصناعي بالمليلتر.';$('#fMlF').focus();return}}
     if(T.includes('expressed')){o.eml=num('eml');if(!o.eml){err.textContent='اكتبوا كمية الحليب المشفوط بالمليلتر.';$('#fMlE').focus();return}}
-    const tot=(o.fml||0)+(o.eml||0);if(tot)o.ml=tot}
+    const tot=(o.fml||0)+(o.eml||0);if(tot)o.ml=tot;
+    if(editing&&editing.fromPump)o.fromPump=editing.fromPump;
+    const pk=T.includes('expressed')?fd.getAll('pk'):[],was=editing&&editing.pumps||[];if(pk.length)o.pumps=pk;
+    after=()=>{for(const pid of pk)if(!was.includes(pid))db.doc('entries/'+pid).update({usedIn:o.id});for(const pid of was)if(!pk.includes(pid))db.doc('entries/'+pid).update({usedIn:''})}}
   if(kind==='diaper'){o.type=fd.get('type');if(!o.type){err.textContent='اختاروا النوع: بول أو براز أو كلاهما.';return}
     if(o.type!=='wet'){o.color=fd.get('color')||'';o.texture=fd.get('texture')||''}}
-  if(kind==='pump'){o.ml=num('ml');o.side=fd.get('side')||'';o.mins=num('mins');if(!o.ml){err.textContent='اكتبوا كمية الحليب المشفوط بالمليلتر.';return}}
+  if(kind==='pump'){o.ml=num('ml');o.side=fd.get('side')||'';o.mins=num('mins');o.dest=fd.get('dest')||'';if(!o.ml){err.textContent='اكتبوا كمية الحليب المشفوط بالمليلتر.';$('#fMl').focus();return}
+    const ed=editing||{};if(ed.usedIn)o.usedIn=ed.usedIn;
+    const auto=ed.feedId&&entries.find(x=>x.id===ed.feedId&&x.fromPump===ed.id);
+    if(o.dest==='fed'){const fe=auto?{...auto,eml:o.ml,ml:(+auto.fml||0)+o.ml,at:o.at}:{id:id(),kind:'feed',types:['expressed'],method:'expressed',eml:o.ml,ml:o.ml,at:o.at,by:o.by,note:'',fromPump:o.id,created:Date.now()};o.feedId=fe.id;after=()=>put(fe)}
+    else if(auto)after=()=>db.doc('entries/'+auto.id).delete()}
   if(kind==='growth'){o.weight=num('weight');o.height=num('height');if(!o.weight&&!o.height){err.textContent='اكتبوا الوزن أو الطول.';return}}
   for(const k in o)if(o[k]===null||o[k]===undefined)delete o[k];
-  if(await put(o)){$('#sheet').close();toast(editing?'حُفظ التعديل':'سُجِّل بنجاح');if(!inDay(o,view)&&kind!=='growth'){view=dayStart(o.at);render()}}
+  if(await put(o)){if(after)try{after()}catch{}$('#sheet').close();toast(editing?'حُفظ التعديل':'سُجِّل بنجاح');if(!inDay(o,view)&&kind!=='growth'){view=dayStart(o.at);render()}}
 });
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)c.closest('dialog').close()});
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
@@ -1424,8 +1450,8 @@ function openVaxSheet(x,markDone){if(!me){askWho(()=>openVaxSheet(x,markDone));r
   $('#vaxView').open&&$('#vaxView').close();$('#vaxSheet').showModal()}
 document.addEventListener('click',e=>{
   const hb=e.target.closest('[data-hug]');if(hb){e.stopPropagation();if(!me){askWho(()=>{});return}const id=hb.dataset.hug,d=vaxDone[id];if(!d)return;
-    const FV=firebase.firestore.FieldValue,has=(d.hugs||[]).includes(me);d.hugs=has?(d.hugs||[]).filter(n=>n!==me):[...(d.hugs||[]),me];renderVax();if($('#vaxView').open)drawVaxView();
-    db.doc('vax/'+id).update({hugs:has?FV.arrayRemove(me):FV.arrayUnion(me)});return}
+    const has=(d.hugs||[]).includes(me);d.hugs=has?(d.hugs||[]).filter(n=>n!==me):[...(d.hugs||[]),me];renderVax();if($('#vaxView').open)drawVaxView();
+    db.doc('vax/'+id).update({hugs:d.hugs});return}
   const b=e.target.closest('[data-vax]');if(b){const x=vaxItems().find(v=>v.id===b.dataset.vax);if(x)openVaxSheet(x,!!b.dataset.done);return}
   const v=e.target.closest('[data-vview]');if(v&&!e.target.closest('summary')){vxCur=vaxItems().find(x=>x.id===v.dataset.vview);drawVaxView();$('#vaxView').showModal()}});
 async function drawVaxView(){const x=vxCur,d=vaxDone[x.id];if(!d){$('#vaxView').close();return}
@@ -1495,7 +1521,8 @@ const PROMOS=[
  {key:'nasser-promo-dhikr-1',h:'تذكير الأذكار',p:'تذكير للأذكار اليومية 🤍',go:'إعدادات الإشعارات',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',run:()=>{$('#setBtn').click()}},
  {key:'nasser-promo-vax-1',h:'تطعيمات نصوري',p:'الحين نقدر نسجل ونتابع تطعيمات نصوري 🤍',go:'عرض التطعيمات',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.5 8.5a2.1 2.1 0 0 1-3 0l-2-2a2.1 2.1 0 0 1 0-3L14 4M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',run:()=>{location.hash='vax';showTab('meds');setHealth('vax')}},
  {key:'nasser-promo-vaxadd-1',h:'إضافة تطعيم',p:'الحين تقدرون تضيفون أي تطعيم مو موجود بالجدول 🤍',go:'إضافة تطعيم',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.5 8.5a2.1 2.1 0 0 1-3 0l-2-2a2.1 2.1 0 0 1 0-3L14 4M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',run:()=>{location.hash='vax';showTab('meds');setHealth('vax');openVaxSheet(null)}},
- {key:'nasser-promo-mixfeed-1',h:'رضعة مختلطة',p:'الحين تقدرون تسجلون طبيعي وصناعي ومشفوط في رضعة وحدة 🤍',go:'سجّلوا رضعة',ic:ICON.feed,run:()=>{history.replaceState(null,'',location.pathname);showTab('track');if(!me){askWho(()=>openForm('feed'));return}openForm('feed')}}
+ {key:'nasser-promo-mixfeed-1',h:'رضعة مختلطة',p:'الحين تقدرون تسجلون طبيعي وصناعي ومشفوط في رضعة وحدة 🤍',go:'سجّلوا رضعة',ic:ICON.feed,run:()=>{history.replaceState(null,'',location.pathname);showTab('track');if(!me){askWho(()=>openForm('feed'));return}openForm('feed')}},
+ {key:'nasser-promo-pump-2',h:'الشفط صار أسهل',p:'سجلوا مدة الشفط ووين راح الحليب، واختاروا شفطات الثلاجة وقت الرضعة 🤍',go:'سجّلوا شفط',ic:ICON.pump,run:()=>{history.replaceState(null,'',location.pathname);showTab('track');if(!me){askWho(()=>openForm('pump'));return}openForm('pump')}}
 ];
 function maybePromo(){
   if(promoDone||!me)return;
