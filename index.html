@@ -1020,7 +1020,6 @@ function drawDay(){const d=dyDay,isT=d===dayStart(Date.now()),es=entries.filter(
       const cs={};for(const e of D)if(e.color)cs[e.color]=(cs[e.color]||0)+1;const ct=Object.entries(cs).map(([k,n])=>{const c=COLORS.find(x=>x[0]===k);return c?c[1]+(n>1?' '+N(n):''):''}).filter(Boolean).join('، ');if(ct)b+=row('لون البراز',ct)}
     if(D.length)h+=sec('الإخراج','var(--choc)',D.length?N(D.length):null,b)}
   /* growth */
-  if(!F.length&&!P.length&&!D.length)h+='<div class="dsec"><p class="dnone">لا توجد رضعات أو شفط أو إخراج مسجّلة في هذا اليوم</p></div>';
   const G=es.filter(e=>e.kind==='growth');if(G.length){const g=G.sort((a,b)=>b.at-a.at)[0];h+=sec('النموّ','#a27a3e',null,(g.weight?row('الوزن',N(g.weight)+' كغ'):'')+(g.height?row('الطول',N(g.height)+' سم'):''))}
   /* medicines */
   const dk=dKey(d),ML=medLogs.filter(l=>l.day===dk);if(ML.length){const by={};for(const l of ML)by[l.med]=(by[l.med]||0)+1;
@@ -1028,12 +1027,11 @@ function drawDay(){const d=dyDay,isT=d===dayStart(Date.now()),es=entries.filter(
   /* vaccinations */
   {const V=Object.values(vaxDocs).filter(v=>!v.planned&&inD(v.at)),items=vaxItems();let b='';
     if(V.length)b=V.map(v=>{const x=items.find(i=>i.id===v.id);return row(x?(x.custom?'تطعيم '+esc(x.t):'تطعيمات '+x.t):'تطعيم',x&&!x.custom?N(x.v.length)+' '+(x.v.length>2&&x.v.length<11?'لقاحات':'لقاح'):'✓')}).join('');
-    else b='<p class="dnone">'+(vaxReady?'لا يوجد تطعيم في هذا اليوم':'جارٍ التحميل…')+'</p>';
-    h+=sec('التطعيمات','var(--blued)',V.length?N(V.length):null,b+`<button type="button" class="btn soft dlink" data-goto="vax">صفحة التطعيمات</button>`)}
+    if(V.length)h+=sec('التطعيمات','var(--blued)',V.length?N(V.length):null,b+`<button type="button" class="btn soft dlink" data-goto="vax">صفحة التطعيمات</button>`)}
   /* memories & gifts */
   {const M=mems.filter(m=>inD(m.at));if(M.length)h+=sec('الذكريات','#c0717c',N(M.length),M.map(m=>row(esc(m.title),m.special?'يوم مميز':'')).join('')+`<button type="button" class="btn soft dlink" data-goto="memories">عرض الذكريات</button>`)}
   {const Gf=gifts.filter(g=>inD(g.at));if(Gf.length)h+=sec('الهدايا','#a27a3e',giftCount(Gf.length),Gf.map(g=>row(esc(g.kind==='money'?'هدية مالية':g.gift||'هدية'),esc(g.giver||''))).join('')+`<button type="button" class="btn soft dlink" data-goto="gifts">عرض الهدايا</button>`)}
-  $('#dyB').innerHTML=h}
+  $('#dyB').innerHTML=h||'<p class="dnone" style="text-align:center;padding:18px 0">لا توجد تسجيلات في هذا اليوم</p>'}
 document.addEventListener('click',e=>{const w=e.target.closest('[data-day]');if(w){openDay(+w.dataset.day);return}
   const g=e.target.closest('[data-goto]');if(g){$('#dayD').close();const k=g.dataset.goto;if(k==='vax'){location.hash='vax';showTab('meds');setHealth('vax')}else{location.hash=k;showTab(tabOf('#'+k))}}});
 $('#dayMore').onclick=()=>openDay(view);
