@@ -115,6 +115,8 @@ button.wk{width:100%;background:none;border:0;border-bottom:1px solid var(--line
 button.wk:active{background:var(--sand)}
 .whint{margin:4px 0 2px;font-size:13px;color:var(--mute)}
 .daybtn{width:100%;margin-top:12px}
+.quick.xq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.quick.xq button{padding:0 4px;font-size:14px;min-width:0}
+.xr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.xr .fld{margin:0}
 .dsec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;margin-top:10px}
 .dsec h4{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}
 .dsec h4 i{width:10px;height:10px;border-radius:50%;background:var(--k)}
@@ -482,6 +484,7 @@ dialog:focus{outline:none}
     <p class="whint">اضغطوا على أي يوم لعرض تفاصيله</p>
     <div id="week"></div>
   </div>
+  <button type="button" class="btn ghost daybtn" data-exp>تصدير الرضعات والإخراج (إكسل)</button>
 
   <h2>النموّ</h2>
   <div id="growth"></div>
@@ -568,6 +571,7 @@ dialog:focus{outline:none}
     <div class="step"><button type="button" id="sMinus" aria-label="إنقاص نصف ساعة">−</button><input class="in" id="sInt" type="text" inputmode="decimal" readonly aria-live="polite"><button type="button" id="sPlus" aria-label="زيادة نصف ساعة">+</button></div>
     <p class="sub" style="margin-top:6px">يُنبَّه في أعلى الصفحة إذا تجاوزت المدة منذ آخر رضعة هذه الفترة. الإعداد مشترك بين الجميع.</p></div>
   <p class="sub">يبدأ اليوم في الإحصاءات عند منتصف الليل.</p>
+  <button type="button" class="btn soft" data-exp style="width:100%;margin-top:6px">تصدير الرضعات والإخراج (إكسل)</button>
   <div class="ntf" id="ntf">
     <h4>الإشعارات</h4>
     
@@ -647,6 +651,17 @@ dialog:focus{outline:none}
   <div class="fld"><label for="mdNote">ملاحظة <span class="opt">(اختياري)</span></label><textarea class="in" id="mdNote" maxlength="500" placeholder="مثلًا: بعد الرضعة"></textarea></div>
   <p class="err" id="mdErr"></p>
   <div class="acts2"><button class="btn" type="submit" id="mdSave">حفظ الدواء</button><button class="btn ghost del" type="button" id="mdDel" hidden>حذف</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>
+</form></dialog>
+
+<dialog id="expD"><form class="sh" id="expF" novalidate>
+  <h3>تصدير الرضعات والإخراج</h3>
+  <p class="sub">ملف إكسل فيه كل رضعة ووقتها وكميتها، وكل مرة إخراج، وملخص لكل يوم بتاريخه.</p>
+  <div class="fld"><span class="lb">الفترة</span>
+  <div class="xr" id="xRange"><div class="fld"><label for="xFrom">من</label><input class="in" type="date" id="xFrom"></div><div class="fld"><label for="xTo">إلى</label><input class="in" type="date" id="xTo"></div></div>
+  <div class="quick xq" id="xQuick"><button type="button" data-xq="today">اليوم</button><button type="button" data-xq="week">آخر ٧ أيام</button><button type="button" data-xq="month">هذا الشهر</button><button type="button" data-xq="all">من الولادة</button></div></div>
+  <p class="sub" id="xCount"></p>
+  <p class="err" id="xErr"></p>
+  <div class="acts2"><button class="btn" type="submit" id="xGo">تنزيل الملف</button><button class="btn ghost" type="button" data-close>إغلاق</button></div>
 </form></dialog>
 
 <dialog id="dayD"><div class="sh">
@@ -1036,6 +1051,60 @@ document.addEventListener('click',e=>{const w=e.target.closest('[data-day]');if(
   const g=e.target.closest('[data-goto]');if(g){$('#dayD').close();const k=g.dataset.goto;if(k==='vax'){location.hash='vax';showTab('meds');setHealth('vax')}else{location.hash=k;showTab(tabOf('#'+k))}}});
 $('#dayMore').onclick=()=>openDay(view);
 $('#dyLog').onclick=()=>{$('#dayD').close();view=dyDay;render();$('#list').scrollIntoView({block:'start'})};
+
+/* export feeds to Excel (.xlsx built in the browser, no library) */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=~0;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(~c)>>>0}})();
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const [name,txt] of files){const n=enc.encode(name),d=enc.encode(txt),crc=CRC(d),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+    parts.push(new Uint8Array(h.buffer),n,d);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,n.length,true);c.setUint32(42,off,true);
+    cd.push(new Uint8Array(c.buffer),n);off+=30+n.length+d.length}
+  const cdl=cd.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdl,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const xe=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+const colL=i=>String.fromCharCode(65+i);
+function sheetXml(rows,widths,boldLast){const r=rows.map((row,ri)=>`<row r="${ri+1}">${row.map((v,ci)=>{const a=colL(ci)+(ri+1),st=ri===0||(boldLast&&ri===rows.length-1)?' s="1"':'';
+    if(v===''||v==null)return ri===0?`<c r="${a}"${st}/>`:'';return typeof v==='number'?`<c r="${a}"${st}><v>${v}</v></c>`:`<c r="${a}" t="inlineStr"${st}><is><t>${xe(v)}</t></is></c>`}).join('')}</row>`).join('');
+  return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${r}</sheetData></worksheet>`}
+function xlsx(sheets){const W='http://schemas.openxmlformats.org/';
+  const f=[['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${W}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+   ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${W}package/2006/relationships"><Relationship Id="rId1" Type="${W}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+   ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${W}spreadsheetml/2006/main" xmlns:r="${W}officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+   ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${W}package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${W}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${W}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+   ['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${W}spreadsheetml/2006/main"><fonts count="2"><font><sz val="12"/><name val="Arial"/></font><font><b/><sz val="12"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2E9DE"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`],
+   ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(s.rows,s.widths,s.boldLast)])];
+  return zip(f)}
+const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const isoD=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+function expRange(){const a=dParse($('#xFrom').value),b=dParse($('#xTo').value);return isFinite(a)&&isFinite(b)&&a<=b?[a,addDays(b,1)]:[0,0]}
+function xQuick(k){const t=dayStart(Date.now()),d=new Date(t);const from=k==='today'?t:k==='week'?addDays(t,-6):k==='month'?new Date(d.getFullYear(),d.getMonth(),1).getTime():dayStart(BIRTH);
+  $('#xFrom').value=isoD(from);$('#xTo').value=isoD(t);for(const b of $('#xQuick').children)b.setAttribute('aria-pressed',b.dataset.xq===k);expCount()}
+$('#xQuick').onclick=e=>{const b=e.target.closest('[data-xq]');if(b)xQuick(b.dataset.xq)};
+const expOf=k=>{const[a,b]=expRange();return entries.filter(e=>e.kind===k&&e.at>=a&&e.at<b).sort((x,y)=>x.at-y.at)};const expFeeds=()=>expOf('feed');
+function expCount(){const[a]=expRange();if(!a){$('#xCount').textContent='';$('#xErr').textContent=$('#xFrom').value&&$('#xTo').value?'تاريخ «من» لازم يكون قبل «إلى»':'اختاروا تاريخ البداية والنهاية';$('#xGo').disabled=true;return}$('#xErr').textContent='';const n=expFeeds().length,m=expOf('diaper').length;$('#xCount').textContent=n||m?'في الفترة: '+(n?plural(n,'رضعة واحدة','رضعتان','رضعات','رضعة'):'لا رضعات')+'، و'+(m?plural(m,'مرة إخراج واحدة','مرتا إخراج','مرات إخراج','مرة إخراج'):'لا إخراج'):'لا توجد تسجيلات في هذه الفترة';$('#xGo').disabled=!n&&!m}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-exp]'))return;
+  const s=$('#settings');if(s.open)s.close();xQuick('week');$('#expD').showModal()});
+$('#expF').addEventListener('change',e=>{if(e.target.type==='date')for(const b of $('#xQuick').children)b.setAttribute('aria-pressed','false');expCount()});
+$('#expF').addEventListener('input',e=>{if(e.target.type==='date')expCount()});
+$('#expF').addEventListener('submit',async ev=>{ev.preventDefault();const F=expFeeds(),Dp=expOf('diaper');if(!F.length&&!Dp.length)return;
+  const H=['التاريخ','اليوم','الوقت','النوع','طبيعية (دقيقة)','الجهة','صناعي (مل)','مشفوط (مل)','المجموع (مل)','سجّلها','ملاحظات'];
+  const rows=[H,...F.map(e=>{const t=fTypes(e),fo=fMl(e,'formula'),ex=fMl(e,'expressed');return[isoD(e.at),DAYN[new Date(e.at).getDay()],hm(e.at),fTitle(e),t.includes('breast')&&e.mins?+e.mins:'',t.includes('breast')&&e.side?SIDE[e.side]:'',fo||'',ex||'',fo+ex||'',e.by||'',e.note||'']})];
+  const drows=[['التاريخ','اليوم','الوقت','النوع','لون البراز','القوام','سجّلها','ملاحظات'],...Dp.map(e=>{const c=COLORS.find(x=>x[0]===e.color),t=TEX.find(x=>x[0]===e.texture);return[isoD(e.at),DAYN[new Date(e.at).getDay()],hm(e.at),DIA[e.type]||'',c?c[1]:'',t?t[1]:'',e.by||'',e.note||'']})];
+  const days={},day=t=>{const k=isoD(t);return days[k]||(days[k]={k,t,dn:DAYN[new Date(t).getDay()],n:0,b:0,bm:0,fo:0,ex:0,w:0,p:0,all:0})};
+  for(const e of F){const d=day(e.at),t=fTypes(e);d.n++;if(t.includes('breast')){d.b++;d.bm+=+e.mins||0}d.fo+=fMl(e,'formula');d.ex+=fMl(e,'expressed')}
+  for(const e of Dp){const d=day(e.at);d.all++;if(e.type!=='dirty')d.w++;if(e.type!=='wet')d.p++}
+  const D=Object.values(days).sort((x,y)=>x.t-y.t),sum=f=>D.reduce((a,d)=>a+f(d),0);
+  const srows=[['التاريخ','اليوم','عدد الرضعات','طبيعية (مرات)','طبيعية (دقيقة)','صناعي (مل)','مشفوط (مل)','مجموع الحليب (مل)','مرات الإخراج','البول','البراز'],...D.map(d=>[d.k,d.dn,d.n,d.b,d.bm,d.fo,d.ex,d.fo+d.ex,d.all,d.w,d.p]),['المجموع','',sum(d=>d.n),sum(d=>d.b),sum(d=>d.bm),sum(d=>d.fo),sum(d=>d.ex),sum(d=>d.fo+d.ex),sum(d=>d.all),sum(d=>d.w),sum(d=>d.p)]];
+  const sh=[{name:'ملخص يومي',rows:srows,widths:[12,10,12,13,14,12,12,16,12,9,9],boldLast:true}];
+  if(F.length)sh.push({name:'الرضعات',rows,widths:[12,10,8,22,14,10,12,12,13,12,30]});
+  if(Dp.length)sh.push({name:'الإخراج',rows:drows,widths:[12,10,8,12,12,10,12,30]});
+  const blob=xlsx(sh),all=[...F,...Dp].map(e=>e.at);
+  const[a,b]=expRange(),name='نصوري-رضعات-وإخراج-'+isoD(Math.max(a,Math.min(...all)))+'-إلى-'+isoD(Math.min(b-1,Math.max(...all)))+'.xlsx';
+  const file=new File([blob],name,{type:blob.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){await navigator.share({files:[file],title:name});$('#expD').close();return}}catch(err){if(err&&err.name==='AbortError')return}
+  const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('#expD').close();toast('جُهّز الملف')});
 
 /* day nav */
 $('#prevD').onclick=()=>{view=addDays(view,-1);render()};
@@ -1591,7 +1660,8 @@ const PROMOS=[
  {key:'nasser-promo-vaxadd-1',h:'إضافة تطعيم',p:'الحين تقدرون تضيفون أي تطعيم مو موجود بالجدول 🤍',go:'إضافة تطعيم',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.5 8.5a2.1 2.1 0 0 1-3 0l-2-2a2.1 2.1 0 0 1 0-3L14 4M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',run:()=>{location.hash='vax';showTab('meds');setHealth('vax');openVaxSheet(null)}},
  {key:'nasser-promo-mixfeed-1',h:'رضعة مختلطة',p:'الحين تقدرون تسجلون طبيعي وصناعي ومشفوط في رضعة وحدة 🤍',go:'سجّلوا رضعة',ic:ICON.feed,run:()=>{history.replaceState(null,'',location.pathname);showTab('track');if(!me){askWho(()=>openForm('feed'));return}openForm('feed')}},
  {key:'nasser-promo-pump-2',h:'الشفط صار أسهل',p:'سجلوا مدة الشفط وتفاصيلها 🤍',go:'سجّلوا شفط',ic:ICON.pump,run:()=>{history.replaceState(null,'',location.pathname);showTab('track');if(!me){askWho(()=>openForm('pump'));return}openForm('pump')}},
- {key:'nasser-promo-day-1',h:'تفاصيل اليوم',p:'اضغطوا على أي يوم وشوفوا كل تفاصيله 🤍',go:'تفاصيل اليوم',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h4M8 17h8"/></svg>',run:()=>{history.replaceState(null,'',location.pathname);showTab('track');openDay(view)}}
+ {key:'nasser-promo-day-1',h:'تفاصيل اليوم',p:'اضغطوا على أي يوم وشوفوا كل تفاصيله 🤍',go:'تفاصيل اليوم',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h4M8 17h8"/></svg>',run:()=>{history.replaceState(null,'',location.pathname);showTab('track');openDay(view)}},
+ {key:'nasser-promo-export-1',h:'تصدير لملف إكسل',p:'الحين تقدرون تنزلون الرضعات والإخراج في ملف إكسل للدكتور 🤍',go:'تصدير الملف',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l6 6M15 13l-6 6"/></svg>',run:()=>{history.replaceState(null,'',location.pathname);showTab('track');document.querySelector('[data-exp]').click()}}
 ];
 function maybePromo(){
   if(promoDone||!me)return;
