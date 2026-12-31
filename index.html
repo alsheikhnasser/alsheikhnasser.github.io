@@ -1522,7 +1522,7 @@ const PROMOS=[
  {key:'nasser-promo-vax-1',h:'تطعيمات نصوري',p:'الحين نقدر نسجل ونتابع تطعيمات نصوري 🤍',go:'عرض التطعيمات',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.5 8.5a2.1 2.1 0 0 1-3 0l-2-2a2.1 2.1 0 0 1 0-3L14 4M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',run:()=>{location.hash='vax';showTab('meds');setHealth('vax')}},
  {key:'nasser-promo-vaxadd-1',h:'إضافة تطعيم',p:'الحين تقدرون تضيفون أي تطعيم مو موجود بالجدول 🤍',go:'إضافة تطعيم',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.5 8.5a2.1 2.1 0 0 1-3 0l-2-2a2.1 2.1 0 0 1 0-3L14 4M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',run:()=>{location.hash='vax';showTab('meds');setHealth('vax');openVaxSheet(null)}},
  {key:'nasser-promo-mixfeed-1',h:'رضعة مختلطة',p:'الحين تقدرون تسجلون طبيعي وصناعي ومشفوط في رضعة وحدة 🤍',go:'سجّلوا رضعة',ic:ICON.feed,run:()=>{history.replaceState(null,'',location.pathname);showTab('track');if(!me){askWho(()=>openForm('feed'));return}openForm('feed')}},
- {key:'nasser-promo-pump-2',h:'الشفط صار أسهل',p:'سجلوا مدة الشفط ووين راح الحليب، واختاروا شفطات الثلاجة وقت الرضعة 🤍',go:'سجّلوا شفط',ic:ICON.pump,run:()=>{history.replaceState(null,'',location.pathname);showTab('track');if(!me){askWho(()=>openForm('pump'));return}openForm('pump')}}
+ {key:'nasser-promo-pump-2',h:'الشفط صار أسهل',p:'سجلوا مدة الشفط وتفاصيلها 🤍',go:'سجّلوا شفط',ic:ICON.pump,run:()=>{history.replaceState(null,'',location.pathname);showTab('track');if(!me){askWho(()=>openForm('pump'));return}openForm('pump')}}
 ];
 function maybePromo(){
   if(promoDone||!me)return;
