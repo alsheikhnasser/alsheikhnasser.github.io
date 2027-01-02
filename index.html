@@ -350,6 +350,8 @@ dialog:focus{outline:none}
 .vkind::-webkit-scrollbar{display:none}
 .vkind button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px/1 inherit;font-family:inherit;white-space:nowrap}
 .vkind button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent}
+.lfil{margin-top:-4px}.lfil button b{font-weight:600;opacity:.7;margin-inline-start:6px}
+.lsub{padding-top:0}.lsub button{min-height:34px;font-size:13px;background:var(--sand)}
 .vgrp{margin:20px 2px 8px;font-size:15px;font-weight:700;color:var(--mute)}
 .vacc{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-top:8px;overflow:hidden}
 .vacc>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px;cursor:pointer}
@@ -477,6 +479,8 @@ dialog:focus{outline:none}
   <button type="button" class="btn soft daybtn" id="dayMore">تفاصيل اليوم كاملة</button>
 
   <h2>سجلّ اليوم</h2>
+  <div class="vkind lfil" id="lFil" aria-label="تصفية السجل"></div>
+  <div class="vkind lfil lsub" id="lSub" aria-label="نوع الرضعة" hidden></div>
   <div class="list" id="list"><div class="empty">جارٍ التحميل…</div></div>
 
   <h2>آخر سبعة أيام</h2>
@@ -656,7 +660,7 @@ dialog:focus{outline:none}
 
 <dialog id="expD"><form class="sh" id="expF" novalidate>
   <h3>تصدير الرضعات والإخراج</h3>
-  <p class="sub">ملف إكسل فيه كل رضعة ووقتها وكميتها، وكل مرة إخراج، وملخص لكل يوم بتاريخه.</p>
+  <p class="sub">ملف إكسل فيه تفاصيل كل رضعة (نوعها وكميتها ووقتها) وكل مرة إخراج، وفي آخره ملخص لكل يوم.</p>
   <div class="fld"><span class="lb">وش تبون تصدّرون؟</span><div class="seg xw">
     <label class="pill"><input type="radio" name="xw" value="all" checked><span>الكل</span></label>
     <label class="pill"><input type="radio" name="xw" value="feed"><span>الرضعات</span></label>
@@ -822,18 +826,31 @@ function renderTiles(){
 }
 function detail(e){
   const a=[];
-  if(e.kind==='feed')a.push(...fDet(e));
+  if(e.kind==='feed'){a.push(...fDet(e));if(e.end)a.push('انتهت '+fTime(e.end))}
   if(e.kind==='diaper'){const c=COLORS.find(x=>x[0]===e.color),t=TEX.find(x=>x[0]===e.texture);if(c)a.push('اللون '+c[1]);if(t)a.push(t[1])}
   if(e.kind==='pump'){if(e.ml)a.push(N(e.ml)+' مل');if(e.mins)a.push(plural(+e.mins,'دقيقة واحدة','دقيقتان','دقائق','دقيقة'));if(e.dest==='fed'||e.usedIn)a.push('رضعه نصوري');else if(e.dest==='fridge')a.push('في الثلاجة');if(e.side)a.push(SIDE[e.side])}
   if(e.kind==='growth'){if(e.weight)a.push('الوزن '+N(e.weight)+' كغ');if(e.height)a.push('الطول '+N(e.height)+' سم')}
   return a;
 }
 const title=e=>e.kind==='feed'?fTitle(e):e.kind==='diaper'?(DIA[e.type]||'إخراج'):e.kind==='pump'?'جلسة شفط':'قياس النموّ';
+let lKind='all',lType='all';
+document.addEventListener('click',e=>{const a=e.target.closest('[data-lk]');if(a){lKind=a.dataset.lk;lType='all';renderList();return}const b=e.target.closest('[data-lt]');if(b){lType=b.dataset.lt;renderList()}});
 function renderList(){
   const el=$('#list');
   if(!ready)return;
-  const es=entries.filter(e=>inDay(e,view)).sort((a,b)=>b.at-a.at);
-  if(!es.length){el.innerHTML=`<div class="empty"><b>لا توجد تسجيلات في هذا اليوم</b>استخدموا الأزرار في الأعلى لتسجيل الرضعات والإخراج.</div>`;return}
+  const all=entries.filter(e=>inDay(e,view)).sort((a,b)=>b.at-a.at);
+  const sub=(lKind==='feed'||lKind==='diaper')&&all.some(e=>e.kind===lKind);
+  const chips=(arr,cur,attr)=>arr.map(([k,l,n])=>`<button type="button" ${attr}="${k}" aria-pressed="${k===cur}">${l}${n!=null?`<b>${N(n)}</b>`:''}</button>`).join('');
+  const kn=k=>all.filter(e=>e.kind===k).length;
+  const K=[['all','الكل',all.length],['feed','الرضعات',kn('feed')],['pump','الشفط',kn('pump')],['diaper','الإخراج',kn('diaper')]];if(kn('growth')||lKind==='growth')K.push(['growth','النموّ',kn('growth')]);
+  $('#lFil').innerHTML=all.length||lKind!=='all'?chips(K,lKind,'data-lk'):'';
+  const SUBS=lKind==='feed'?[['all','كل الرضعات'],['breast','طبيعية'],['formula','صناعي'],['expressed','مشفوط'],['mixed','مختلطة']]:[['all','كل الإخراج'],['wet','بول'],['dirty','براز'],['both','بول وبراز']];
+  const subOk=(e,k)=>k==='all'||(lKind==='feed'?(k==='mixed'?fTypes(e).length>1:fTypes(e).includes(k)):e.type===k);
+  const inK=all.filter(e=>lKind==='all'||e.kind===lKind);
+  $('#lSub').hidden=!sub;if(sub)$('#lSub').innerHTML=chips(SUBS.map(([k,l])=>[k,l,k==='all'?null:inK.filter(e=>subOk(e,k)).length]).filter(x=>x[0]==='all'||x[2]||x[0]===lType),lType,'data-lt');
+  const es=inK.filter(e=>!sub||subOk(e,lType));
+  if(!all.length){el.innerHTML=`<div class="empty"><b>لا توجد تسجيلات في هذا اليوم</b>استخدموا الأزرار في الأعلى لتسجيل الرضعات والإخراج.</div>`;return}
+  if(!es.length){el.innerHTML=`<div class="empty"><b>لا توجد تسجيلات بهذا التصنيف في هذا اليوم</b><button type="button" class="btn soft" data-lk="all" style="margin-top:10px">عرض الكل</button></div>`;return}
   el.innerHTML=es.map(e=>{const d=detail(e);return`<button type="button" class="it" data-edit="${esc(e.id)}"><span class="tm">${fTime(e.at)}</span><span class="dot" style="--k:${KCOL[e.kind]}">${ICON[e.kind==='feed'&&fTypes(e).join()==='breast'?'breast':e.kind]}</span><span class="tx"><b>${title(e)}</b><span>${esc([...d,'سجّلها '+(e.by||'—')].join('، '))}${e.note?'<br>'+esc(e.note):''}</span></span></button>`}).join('');
 }
 function renderWeek(){
@@ -879,6 +896,14 @@ const W_D=[['اليوم',dayOff(0)],['أمس',dayOff(-1)]];
 /* forms */
 const pills=(name,opts,val)=>`<div class="seg">${opts.map(([k,v,c])=>`<label class="pill"><input type="radio" name="${name}" value="${k}" ${val===k?'checked':''}><span>${c?`<i class="sw" style="background:${c}"></i>`:''}${v}</span></label>`).join('')}</div>`;
 const timeF=t=>`<div class="fld"><label for="fAt">الوقت</label><input class="in" type="datetime-local" id="fAt" name="at" value="${toInput(t)}"></div>`;
+const hmIn=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const feedTimeF=(t,end)=>`<div class="fld"><label for="fAt">وقت البداية</label><input class="in" type="datetime-local" id="fAt" name="at" value="${toInput(t)}" required></div>
+  <div class="fld"><label for="fEnd">وقت النهاية <span class="opt">(اختياري)</span></label><div class="when" id="fEndQ"><button type="button" data-e="now" aria-pressed="false">الآن</button><button type="button" data-e="clr" aria-pressed="${!end}">بدون</button></div><input class="in" type="time" id="fEnd" name="end" value="${end?hmIn(end):''}"><p class="sub" id="fDur" style="margin-top:6px"></p></div>`;
+function endAt(startV,endV){const st=fromInput(startV);if(!isFinite(st)||!endV)return null;const[h,m]=endV.split(':').map(Number);const d=new Date(st);d.setHours(h,m,0,0);let t=d.getTime();if(t<=st)t+=864e5;return{st,t,mins:Math.round((t-st)/6e4)}}
+function syncEnd(fillMins){const e=$('#fEnd');if(!e)return;const r=endAt($('#fAt').value,e.value);$('#fDur').textContent=r?'المدة '+plural(r.mins,'دقيقة واحدة','دقيقتان','دقائق','دقيقة')+(r.mins>240?' — تأكدوا من الوقت':''):'';
+  for(const b of $('#fEndQ').children)b.setAttribute('aria-pressed',String(b.dataset.e==='clr'&&!e.value));
+  if(fillMins&&r&&r.mins<=240){const mi=$('#fMins');if(mi&&document.querySelector('#f input[name=mt][value=breast]:checked')){mi.value=r.mins;mi.dispatchEvent(new Event('input',{bubbles:true}))}}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('#fEndQ [data-e]');if(!b)return;const e=$('#fEnd');e.value=b.dataset.e==='now'?hmIn(Date.now()):'';syncEnd(true)});
 const noteF=v=>`<div class="fld"><label for="fNote">ملاحظات <span class="opt">(اختياري)</span></label><textarea class="in" id="fNote" name="note" maxlength="300">${esc(v||'')}</textarea></div>`;
 const fpick=e=>{const mine=e&&e.pumps||[],L=fridgePumps(mine);if(!L.length)return'';
   return`<div class="fld"><span class="lb">من الثلاجة <span class="opt">(اختاروا شفطة أو أكثر)</span></span><div class="fpk">${L.slice(0,8).map(p=>`<label class="pill"><input type="checkbox" name="pk" value="${esc(p.id)}" data-ml="${+p.ml}" ${mine.includes(p.id)?'checked':''}><span><b>${N(+p.ml)} مل</b><small>${whenShort(p.at)}</small></span></label>`).join('')}</div></div>`};
@@ -914,9 +939,9 @@ function openForm(kind,e){
     h=`<h3>${e?'تعديل القياس':'تسجيل الوزن والطول'}</h3><p class="sub">يكفي أحدهما.</p>
     ${numF('fW','weight','الوزن','كغ',v.weight,0.01)}${numF('fH','height','الطول','سم',v.height,0.1)}`;
   }
-  h+=timeF(t)+noteF(v.note)+`<p class="err" id="fErr"></p><div class="acts2"><button class="btn" type="submit">${e?'حفظ التعديل':'حفظ'}</button>${e?'<button class="btn ghost del" type="button" id="fDel">حذف</button>':''}<button class="btn ghost" type="button" data-close>إلغاء</button></div>${e?`<p class="sub" style="margin-top:10px">سجّلها ${esc(e.by||'—')}</p>`:''}`;
+  h+=(kind==='feed'?feedTimeF(t,v.end):timeF(t))+noteF(v.note)+`<p class="err" id="fErr"></p><div class="acts2"><button class="btn" type="submit">${e?'حفظ التعديل':'حفظ'}</button>${e?'<button class="btn ghost del" type="button" id="fDel">حذف</button>':''}<button class="btn ghost" type="button" data-close>إلغاء</button></div>${e?`<p class="sub" style="margin-top:10px">سجّلها ${esc(e.by||'—')}</p>`:''}`;
   const f=$('#f');f.innerHTML=h;f.dataset.kind=kind;
-  showIf();whenRow($('#fAt'),W_DT,!!e);$('#fAt').dataset.init=$('#fAt').value;$('#sheet').showModal();
+  showIf();whenRow($('#fAt'),W_DT,!!e);$('#fAt').dataset.init=$('#fAt').value;syncEnd(false);$('#sheet').showModal();
 }
 function showIf(){
   const fd=new FormData($('#f'));
@@ -932,7 +957,7 @@ async function put(o){if(!db){toast('لا يمكن الحفظ: قاعدة الب
 $('#f').addEventListener('change',showIf);
 $('#f').addEventListener('change',e=>{if(e.target.id==='fAt')touched=true;
   if(e.target.name==='pk'){const sum=[...document.querySelectorAll('#f input[name=pk]:checked')].reduce((a,i)=>a+ +i.dataset.ml,0);const i=$('#fMlE');if(i){i.value=sum||60;i.dispatchEvent(new Event('input',{bubbles:true}))}}});
-$('#f').addEventListener('input',e=>{if(e.target.id==='fAt')touched=true;const q=document.querySelector(`#f [data-for="${e.target.id}"]`);if(q)for(const c of q.parentElement.children)c.setAttribute('aria-pressed',+c.dataset.q===+e.target.value)});
+$('#f').addEventListener('input',e=>{if(e.target.id==='fAt')touched=true;if(e.target.id==='fEnd'||e.target.id==='fAt')syncEnd(e.target.id==='fEnd');const q=document.querySelector(`#f [data-for="${e.target.id}"]`);if(q)for(const c of q.parentElement.children)c.setAttribute('aria-pressed',+c.dataset.q===+e.target.value)});
 $('#f').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ml){$('#fMl').value=b.dataset.ml}
@@ -963,6 +988,8 @@ $('#f').addEventListener('submit',async ev=>{
     if(T.includes('breast')){o.side=fd.get('side')||'';o.mins=num('mins');if(!o.mins){err.textContent='اكتبوا مدة الرضاعة الطبيعية تقريبًا بالدقائق.';$('#fMins').focus();return}}
     if(T.includes('formula')){o.fml=num('fml');if(!o.fml){err.textContent='اكتبوا كمية الحليب الصناعي بالمليلتر.';$('#fMlF').focus();return}}
     if(T.includes('expressed')){o.eml=num('eml');if(!o.eml){err.textContent='اكتبوا كمية الحليب المشفوط بالمليلتر.';$('#fMlE').focus();return}}
+    if(!fd.get('at')){err.textContent='اختاروا وقت بداية الرضعة.';$('#fAt').hidden=false;$('#fAt').focus();return}
+    {const ev2=fd.get('end');if(ev2){const r=endAt(fd.get('at'),ev2);if(!r||r.mins>360){err.textContent='وقت النهاية لازم يكون بعد البداية وبفرق معقول.';$('#fEnd').focus();return}o.end=at+(r.t-r.st)}else o.end=0}
     const tot=(o.fml||0)+(o.eml||0);if(tot)o.ml=tot;
     if(editing&&editing.fromPump)o.fromPump=editing.fromPump;
     const pk=T.includes('expressed')?fd.getAll('pk'):[],was=editing&&editing.pumps||[];if(pk.length)o.pumps=pk;
@@ -1094,8 +1121,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-exp]'))return;
 $('#expF').addEventListener('change',e=>{if(e.target.type==='date')for(const b of $('#xQuick').children)b.setAttribute('aria-pressed','false');expCount()});
 $('#expF').addEventListener('input',e=>{if(e.target.type==='date')expCount()});
 $('#expF').addEventListener('submit',async ev=>{ev.preventDefault();const F=expFeeds(),Dp=expDia(),w=xWhat();if(!F.length&&!Dp.length)return;
-  const H=['التاريخ','اليوم','الوقت','النوع','طبيعية (دقيقة)','الجهة','صناعي (مل)','مشفوط (مل)','المجموع (مل)','سجّلها','ملاحظات'];
-  const rows=[H,...F.map(e=>{const t=fTypes(e),fo=fMl(e,'formula'),ex=fMl(e,'expressed');return[isoD(e.at),DAYN[new Date(e.at).getDay()],hm(e.at),fTitle(e),t.includes('breast')&&e.mins?+e.mins:'',t.includes('breast')&&e.side?SIDE[e.side]:'',fo||'',ex||'',fo+ex||'',e.by||'',e.note||'']})];
+  const H=['التاريخ','اليوم','وقت البداية','وقت النهاية','النوع','طبيعية (دقيقة)','الجهة','صناعي (مل)','مشفوط (مل)','المجموع (مل)','سجّلها','ملاحظات'];
+  const rows=[H,...F.map(e=>{const t=fTypes(e),fo=fMl(e,'formula'),ex=fMl(e,'expressed');return[isoD(e.at),DAYN[new Date(e.at).getDay()],hm(e.at),e.end?hm(e.end):'',fTitle(e),t.includes('breast')&&e.mins?+e.mins:'',t.includes('breast')&&e.side?SIDE[e.side]:'',fo||'',ex||'',fo+ex||'',e.by||'',e.note||'']})];
   const drows=[['التاريخ','اليوم','الوقت','النوع','لون البراز','القوام','سجّلها','ملاحظات'],...Dp.map(e=>{const c=COLORS.find(x=>x[0]===e.color),t=TEX.find(x=>x[0]===e.texture);return[isoD(e.at),DAYN[new Date(e.at).getDay()],hm(e.at),DIA[e.type]||'',c?c[1]:'',t?t[1]:'',e.by||'',e.note||'']})];
   const days={},day=t=>{const k=isoD(t);return days[k]||(days[k]={k,t,dn:DAYN[new Date(t).getDay()],n:0,b:0,bm:0,fn:0,fo:0,en:0,ex:0,mx:0,w:0,p:0,all:0})};
   for(const e of F){const d=day(e.at),t=fTypes(e);d.n++;if(t.includes('breast')){d.b++;d.bm+=+e.mins||0}if(t.includes('formula')){d.fn++;d.fo+=fMl(e,'formula')}if(t.includes('expressed')){d.en++;d.ex+=fMl(e,'expressed')}if(t.length>1)d.mx++}
@@ -1104,9 +1131,10 @@ $('#expF').addEventListener('submit',async ev=>{ev.preventDefault();const F=expF
   const FC=[['عدد الرضعات',d=>d.n,12],['طبيعية (مرات)',d=>d.b,13],['طبيعية (دقيقة)',d=>d.bm,14],['صناعي (مرات)',d=>d.fn,13],['صناعي (مل)',d=>d.fo,12],['مشفوط (مرات)',d=>d.en,13],['مشفوط (مل)',d=>d.ex,12],['مجموع الحليب (مل)',d=>d.fo+d.ex,16],['منها مختلطة',d=>d.mx,12]],
     DC=[['مرات الإخراج',d=>d.all,12],['البول',d=>d.w,9],['البراز',d=>d.p,9]],C=[...(w!=='diaper'?FC:[]),...(w!=='feed'?DC:[])];
   const srows=[['التاريخ','اليوم',...C.map(c=>c[0])],...D.map(d=>[d.k,d.dn,...C.map(c=>c[1](d))]),['المجموع','',...C.map(c=>sum(c[1]))]];
-  const sh=[{name:'ملخص يومي',rows:srows,widths:[12,10,...C.map(c=>c[2])],boldLast:true}];
-  if(F.length)sh.push({name:'الرضعات',rows,widths:[12,10,8,22,14,10,12,12,13,12,30]});
+  const sh=[];
+  if(F.length)sh.push({name:'الرضعات',rows,widths:[12,10,11,11,22,14,10,12,12,13,12,30]});
   if(Dp.length)sh.push({name:'الإخراج',rows:drows,widths:[12,10,8,12,12,10,12,30]});
+  sh.push({name:'ملخص يومي',rows:srows,widths:[12,10,...C.map(c=>c[2])],boldLast:true});
   const blob=xlsx(sh),all=[...F,...Dp].map(e=>e.at);
   const[a,b]=expRange(),name='نصوري-'+(w==='feed'?'رضعات':w==='diaper'?'إخراج':'رضعات-وإخراج')+'-'+isoD(Math.max(a,Math.min(...all)))+'-إلى-'+isoD(Math.min(b-1,Math.max(...all)))+'.xlsx';
   const file=new File([blob],name,{type:blob.type});
@@ -1668,7 +1696,8 @@ const PROMOS=[
  {key:'nasser-promo-mixfeed-1',h:'رضعة مختلطة',p:'الحين تقدرون تسجلون طبيعي وصناعي ومشفوط في رضعة وحدة 🤍',go:'سجّلوا رضعة',ic:ICON.feed,run:()=>{history.replaceState(null,'',location.pathname);showTab('track');if(!me){askWho(()=>openForm('feed'));return}openForm('feed')}},
  {key:'nasser-promo-pump-2',h:'الشفط صار أسهل',p:'سجلوا مدة الشفط وتفاصيلها 🤍',go:'سجّلوا شفط',ic:ICON.pump,run:()=>{history.replaceState(null,'',location.pathname);showTab('track');if(!me){askWho(()=>openForm('pump'));return}openForm('pump')}},
  {key:'nasser-promo-day-1',h:'تفاصيل اليوم',p:'اضغطوا على أي يوم وشوفوا كل تفاصيله 🤍',go:'تفاصيل اليوم',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h4M8 17h8"/></svg>',run:()=>{history.replaceState(null,'',location.pathname);showTab('track');openDay(view)}},
- {key:'nasser-promo-export-1',h:'تصدير لملف إكسل',p:'الحين تقدرون تنزلون الرضعات والإخراج في ملف إكسل للدكتور 🤍',go:'تصدير الملف',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l6 6M15 13l-6 6"/></svg>',run:()=>{history.replaceState(null,'',location.pathname);showTab('track');document.querySelector('[data-exp]').click()}}
+ {key:'nasser-promo-export-1',h:'تصدير لملف إكسل',p:'الحين تقدرون تنزلون الرضعات والإخراج في ملف إكسل للدكتور 🤍',go:'تصدير الملف',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l6 6M15 13l-6 6"/></svg>',run:()=>{history.replaceState(null,'',location.pathname);showTab('track');document.querySelector('[data-exp]').click()}},
+ {key:'nasser-promo-logfilter-1',h:'فلتر السجل',p:'الحين تقدرون تفلترون السجل بالرضعات والشفط والإخراج، وتسجلون وقت نهاية الرضعة 🤍',go:'جرّبوه',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>',run:()=>{history.replaceState(null,'',location.pathname);showTab('track');$('#lFil').scrollIntoView({block:'center',behavior:'smooth'})}}
 ];
 function maybePromo(){
   if(promoDone||!me)return;
